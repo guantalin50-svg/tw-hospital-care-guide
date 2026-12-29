@@ -1,0 +1,35 @@
+[project]
+name = "hospital-care-guide"
+version = "0.1.0"
+description = "Local-first Taiwan hospital caregiving unstructured data pipeline (multimodal fee extraction + cross-dataset entity resolution & judicial judgment triage)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9",
+    "httpx>=0.27",
+    "rapidfuzz>=3.9",
+    "pypdf>=5.0",
+    "pillow>=10.4",
+    "typer>=0.12",
+    "rich>=13.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+]
+
+[project.scripts]
+hcg = "hospital_care_guide.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hospital_care_guide"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
