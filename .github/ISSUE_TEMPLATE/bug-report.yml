@@ -1,0 +1,29 @@
+# 檔案用途：精簡錯誤回報 Issue 模板；所在層：GitHub 模板；主要關聯：CONTRIBUTING.md、AGENTS.md。
+name: Bug Report
+description: Report a parsing bug, schema error, privacy-gate issue, or static site defect.
+title: "[Bug] <short summary>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use **synthetic or public data only**. Never paste secrets, tokens, local absolute paths, raw downloads, or personally identifiable information (PII).
+  - type: textarea
+    id: summary
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: Describe what happened and what you expected (include CLI output if relevant).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Exact command (`uv run ...`), fixture snippet, or hospital ID / URL.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g., macOS / Linux, Python 3.13, uv 0.x"

@@ -10,7 +10,7 @@
     "effective_date": "2026-01-01",
     "evidence": [
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/cgmh_linkou/fee_page.html",
+        "artifact_path": "data/raw/hospital_fees/cgmh_linkou/fee_page.html",
         "artifact_sha256": "e5190a69a2a07cfe5a1c37237951b80fb4c3083547a5d574ec1e4805ad5c82fc",
         "artifact_type": "html",
         "page_number": null,
@@ -18,7 +18,7 @@
         "verbatim_quote": "病人每日自付新台幣(下同)1,050元/天，衛生福利部補助750元/天"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/cgmh_linkou/fee_page.html",
+        "artifact_path": "data/raw/hospital_fees/cgmh_linkou/fee_page.html",
         "artifact_sha256": "e5190a69a2a07cfe5a1c37237951b80fb4c3083547a5d574ec1e4805ad5c82fc",
         "artifact_type": "html",
         "page_number": null,
@@ -26,7 +26,7 @@
         "verbatim_quote": "由本院安排一位照護輔佐人員協助5-10位"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/cgmh_linkou/fee_page.html",
+        "artifact_path": "data/raw/hospital_fees/cgmh_linkou/fee_page.html",
         "artifact_sha256": "e5190a69a2a07cfe5a1c37237951b80fb4c3083547a5d574ec1e4805ad5c82fc",
         "artifact_type": "html",
         "page_number": null,
@@ -34,7 +34,7 @@
         "verbatim_quote": "三、本院核准試辦病房為10G外科病房、11C內科病房"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/cgmh_linkou/fee_page.html",
+        "artifact_path": "data/raw/hospital_fees/cgmh_linkou/fee_page.html",
         "artifact_sha256": "e5190a69a2a07cfe5a1c37237951b80fb4c3083547a5d574ec1e4805ad5c82fc",
         "artifact_type": "html",
         "page_number": null,

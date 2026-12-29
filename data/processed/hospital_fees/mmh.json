@@ -10,7 +10,7 @@
     "effective_date": null,
     "evidence": [
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/mmh/fee_integrated_care.png",
+        "artifact_path": "data/raw/hospital_fees/mmh/fee_integrated_care.png",
         "artifact_sha256": "11124dba71d54dbbd737049a2320acc1aef2bf463dd3e5e282ff7bcd3b1d0c24",
         "artifact_type": "image",
         "page_number": null,

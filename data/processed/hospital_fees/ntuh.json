@@ -10,7 +10,7 @@
     "effective_date": "2026-12-01",
     "evidence": [
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/integrated_care_flyer_20260603.pdf",
+        "artifact_path": "data/raw/hospital_fees/ntuh/integrated_care_flyer_20260603.pdf",
         "artifact_sha256": "c647686c0d8c6a3c10bbd5e69b969b991deb6b400f4a1ea3c163e2c0c792e919",
         "artifact_type": "pdf",
         "page_number": 1,
@@ -18,7 +18,7 @@
         "verbatim_quote": "收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應，請您協助簽署同意書，團隊服務後請您協助完成滿意度調查"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/integrated_care_flyer_20240812.pdf",
+        "artifact_path": "data/raw/hospital_fees/ntuh/integrated_care_flyer_20240812.pdf",
         "artifact_sha256": "deb47f07d8525a23c6c53115825a15cff402863f9c8b317b7fe5a3075974e55b",
         "artifact_type": "pdf",
         "page_number": 1,
@@ -26,7 +26,7 @@
         "verbatim_quote": "病人每日自付額 900元／天【113.08.12起由本院代為吸收，但須簽署同意書，及完成滿意度調查】，另外政府補助試辦醫院健保點數，由醫院來負責提供三班照護輔佐人力"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/self_pay_fee_schedule.pdf",
+        "artifact_path": "data/raw/hospital_fees/ntuh/self_pay_fee_schedule.pdf",
         "artifact_sha256": "48dc49ae42134dcc224ef033f265476670afbd7d36d481b49e935e2e4fb1e40a",
         "artifact_type": "pdf",
         "page_number": 14,

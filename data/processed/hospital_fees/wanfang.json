@@ -10,7 +10,7 @@
     "effective_date": null,
     "evidence": [
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/wanfang/fee_page.html",
+        "artifact_path": "data/raw/hospital_fees/wanfang/fee_page.html",
         "artifact_sha256": "6c48cee746c88d2f1d391fb9bcf05771757f7d1b67658a642e471fa74e69605b",
         "artifact_type": "html",
         "page_number": null,

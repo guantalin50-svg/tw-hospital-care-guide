@@ -1,0 +1,12 @@
+# 檔案用途：Issue 表單設定與貢獻導流連結；所在層：GitHub 模板；主要關聯：CONTRIBUTING.md、AGENTS.md、TECHNICAL.md。
+blank_issues_enabled: true
+contact_links:
+  - name: Contributor Quick Start
+    url: https://github.com/sunpochin/tw-hospital-care-guide/blob/main/CONTRIBUTING.md
+    about: Local setup with uv, verification commands, good first contributions, and PR checklist.
+  - name: Repository Conventions & Data Safety
+    url: https://github.com/sunpochin/tw-hospital-care-guide/blob/main/AGENTS.md
+    about: Read the no-CAPTCHA, no-PII, and schema rules before proposing changes.
+  - name: Architecture & Design Decisions
+    url: https://github.com/sunpochin/tw-hospital-care-guide/blob/main/TECHNICAL.md
+    about: Track A (multimodal fee extraction) and Track B (entity resolution & judgment triage).

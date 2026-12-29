@@ -10,7 +10,7 @@
     "effective_date": "2026-02-01",
     "evidence": [
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
         "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
         "artifact_type": "pdf",
         "page_number": 1,
@@ -18,7 +18,7 @@
         "verbatim_quote": "二、照服員班別為：日班：早上八時至晚上八時，夜班：晚上八時至隔日早上八時。 三、費用：(115.02.01 啟用)"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
         "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
         "artifact_type": "pdf",
         "page_number": 1,
@@ -26,7 +26,7 @@
         "verbatim_quote": "一班 (日班或夜班) 1,800 元 1. 僱請日或結束日不足 6 小時，以 900 元計算。 2. 超過 6 小時以一班 1,800 元收費。"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
         "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
         "artifact_type": "pdf",
         "page_number": 1,
@@ -34,7 +34,7 @@
         "verbatim_quote": "全班 (24 小時班) 3,000 元 1. 超過 12 小時未達 18 小時以 2,250 元收費。 2. 超過 18 小時以 3,000 元收費。 3. 農曆春節初一、初二、初三加收一倍服務費。"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
         "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
         "artifact_type": "pdf",
         "page_number": 1,
@@ -42,7 +42,7 @@
         "verbatim_quote": "共聘(1 對 2) (日班或夜班) 1,000 元/每人每班；共聘(1 對 4) (日班或夜班) 900 元/每人每班；共聘(1 對 5) (日班或夜班) 800 元/每人每班"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
         "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
         "artifact_type": "pdf",
         "page_number": 2,

@@ -10,7 +10,7 @@
     "effective_date": null,
     "evidence": [
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/femh/fee_page.html",
+        "artifact_path": "data/raw/hospital_fees/femh/fee_page.html",
         "artifact_sha256": "4a282468a0f878b0ece6340900e6fcef7250af1dfea1118d591a20b5dd56437c",
         "artifact_type": "html",
         "page_number": null,
@@ -18,7 +18,7 @@
         "verbatim_quote": "本計畫係提供病人因疾病住院期間伴隨之必要住院日常生活照護服務（包含身體清潔、舒適照護、排泄照護、膳食、餵食、翻身等照護工作），與現行自聘照顧服務員24小時1對1照顧方式不同。"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/femh/fee_page.html",
+        "artifact_path": "data/raw/hospital_fees/femh/fee_page.html",
         "artifact_sha256": "4a282468a0f878b0ece6340900e6fcef7250af1dfea1118d591a20b5dd56437c",
         "artifact_type": "html",
         "page_number": null,
@@ -26,7 +26,7 @@
         "verbatim_quote": "每日新臺幣 1,000 元"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/femh/fee_page.html",
+        "artifact_path": "data/raw/hospital_fees/femh/fee_page.html",
         "artifact_sha256": "4a282468a0f878b0ece6340900e6fcef7250af1dfea1118d591a20b5dd56437c",
         "artifact_type": "html",
         "page_number": null,

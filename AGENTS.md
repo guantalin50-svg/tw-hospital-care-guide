@@ -7,7 +7,7 @@
 - Run CLI: `uv run hcg --help`
 
 ## Data Safety & Access Rules
-- Private repository (`sunpochin/tw-hospital-care-guide`): keep the repo private unless explicitly requested otherwise; never commit raw downloads (`data/raw/`) or PII.
+- Public open-source repository (`sunpochin/tw-hospital-care-guide`, MIT): never commit raw downloads (`data/raw/`), secrets, local home paths, or PII.
 - Keep large raw downloads and archives under `data/raw/` (gitignored). Small benchmark fixtures live in `data/fixtures/` and curated JSON/Markdown summaries in `data/processed/`.
 - **Never** bypass CAPTCHAs, Cloudflare challenges, anti-bot gates, or member-only logins (e.g., `agent.wda.gov.tw` CAPTCHA, `opendata.judicial.gov.tw` login). Use documented open APIs (`pcc-api.openfun.app`, `twcompany.openfun.app`) or local drop-in file loaders for manual/member downloads.
 

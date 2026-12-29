@@ -10,7 +10,7 @@
     "effective_date": "115.06 七修",
     "evidence": [
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/skh/B2-GEN-05-住院須知手冊-ND.pdf",
+        "artifact_path": "data/raw/hospital_fees/skh/B2-GEN-05-住院須知手冊-ND.pdf",
         "artifact_sha256": "70ffe676969f965e91404429601c54d1fc49a88b9d735639ad6b8a732410a1a4",
         "artifact_type": "pdf",
         "page_number": 27,
@@ -18,7 +18,7 @@
         "verbatim_quote": "陸、自費聘僱照顧服務員須知 收費原則： 全日班 24 小時 2,800 元。 超過時間費用計算如下： 6 小時以內 700 元 超過 6 小時～ 12 小時以內 1,400 元 超過 12 小時～ 18 小時以內 2,100 元 超過 18 小時以上 2,800 元 半日班 12 小時 1,700 元。 超過時間費用計算如下： 3 小時以內 425 元 超過 3 小時～ 6 小時以內 850 元 超過 6 小時～ 9 小時以內 1,275 元 超過 9 小時以上 1,700 元 ＊備註： 一、費用每五天繳費一次，請依據護理站所開具之繳費通知單金額，逕付照服員，由照服員開立收據。 二、申請者若因故取消，請於前一天 21:00 之前通知管理中心，若未於時效前告知，則家屬仍應支付車馬費 300 元整。 ＊若申請當天到班者，需提前 2 小時告知取消。 三、照顧具有傳染性須隔離之患者每日另收營養補助費：（一）半日班：每日加收 150 元。（二）全日班：每日加收 300 元。 四、收費標準如遇農曆春節期間 ( 自除夕上午 08:00 起至初四上午 08:00 止 )，加倍收費。"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/skh/B2-GEN-05-住院須知手冊-ND.pdf",
+        "artifact_path": "data/raw/hospital_fees/skh/B2-GEN-05-住院須知手冊-ND.pdf",
         "artifact_sha256": "70ffe676969f965e91404429601c54d1fc49a88b9d735639ad6b8a732410a1a4",
         "artifact_type": "pdf",
         "page_number": 1,
