@@ -37,7 +37,17 @@ uv run hcg prefilter-judgments --input data/fixtures/sample_judgments.jsonl
 
 # 5. Track A：檢核已完成萃取與驗證的醫院收費 JSON
 uv run hcg verify-fees
+
+# 6. 建置去識別化靜態網站（含 fail-closed 隱私洩漏檢查）並部署至 Cloudflare Pages
+uv run hcg build-site --output site/dist
+npx wrangler pages deploy site/dist --project-name tw-hospital-care-guide --branch main
 ```
+
+## 線上展示（Cloudflare Pages）
+
+- 正式網址：https://tw-hospital-care-guide.pages.dev（Direct Upload，未綁定 GitHub 整合，網址與標頭均不含帳號名稱）
+- 建置輸出目錄：`site/dist/`（已列入 `.gitignore`）
+- 隱私檢查閘門：`src/hospital_care_guide/site_builder.py` 的 `assert_no_privacy_leaks` 會於每次建置末尾阻斷 `sunpochin`、`/Users/`、`github.com/`、`@gmail.com` 與台灣身分證字號格式，並自動移除 `artifact_path`。
 
 ## Antigravity Multi-Agent Workflows
 

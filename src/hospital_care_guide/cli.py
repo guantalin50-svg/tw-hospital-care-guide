@@ -288,5 +288,23 @@ def verify_fees_cmd(
     console.print(table)
 
 
+@app.command("build-site")
+def build_site_cmd(
+    output: Path = typer.Option(
+        Path("site/dist"),
+        "--output",
+        help="輸出的靜態網站目錄路徑",
+    ),
+) -> None:
+    """建置去識別化靜態網站並強制執行隱私洩漏檢查。"""
+    from hospital_care_guide.site_builder import build_static_site
+
+    payload = build_static_site(output_dir=output)
+    kpis = payload["kpis"]
+    console.print(
+        f"[green]已建置靜態網站[/green] → {output}（涵蓋 {kpis['covered_hospitals']}/{kpis['total_target_hospitals']} 家醫院，已驗證 {kpis['verified_hospitals']} 家，隱私檢查通過）"
+    )
+
+
 if __name__ == "__main__":
     app()

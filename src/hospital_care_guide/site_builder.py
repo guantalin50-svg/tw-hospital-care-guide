@@ -1,0 +1,309 @@
+"""將已處理且去識別化的資料輸出為靜態網站，並強制執行隱私洩漏檢查。"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from hospital_care_guide.pipelines.fee_verifier import reconcile_fee_verification
+from hospital_care_guide.schemas.hospital_fees import (
+    FeeVerificationReport,
+    HospitalFeeExtraction,
+)
+
+ASSETS_DIR = Path(__file__).resolve().parent / "site_assets"
+
+# 採 fail-closed 規則阻斷個人帳號、本機路徑、程式碼倉庫與身分證字號誤入公開頁面。
+FORBIDDEN_LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("username_sunpochin", re.compile(r"sunpochin", re.IGNORECASE)),
+    ("local_home_path", re.compile(r"/Users/|C:\\Users\\")),
+    ("github_url", re.compile(r"github\.com/", re.IGNORECASE)),
+    ("gmail_address", re.compile(r"[A-Za-z0-9._%+-]+@gmail\.com", re.IGNORECASE)),
+    ("roc_national_id", re.compile(r"\b[A-Z][12]\d{8}\b")),
+)
+
+TEXT_SUFFIXES = {".html", ".css", ".js", ".json", ".txt"}
+
+VERDICT_SORT_ORDER = {
+    "verified": 0,
+    "needs_correction": 1,
+    "unverifiable": 2,
+    "pending": 3,
+}
+
+
+def _parse_int(text: str) -> int:
+    digits = re.sub(r"[^\d]", "", text)
+    return int(digits) if digits else 0
+
+
+def _parse_track_b_report(
+    report_path: Path,
+    companies_path: Path | None = None,
+) -> dict[str, Any]:
+    """解析已去個資的 Markdown 報告，避免直接讀取含自然人 ID 的本地原始群組 JSON。"""
+    result: dict[str, Any] = {
+        "cluster_count": 0,
+        "multi_entity_clusters": 0,
+        "total_award_amount_ntd": 0,
+        "enriched_registry_count": 0,
+        "entity_types": {
+            "company": 0,
+            "business": 0,
+            "cooperative": 0,
+            "other": 0,
+        },
+        "wda_statuses": {
+            "licensed_matched": 0,
+            "unmatched_non_broker": 0,
+            "unmatched_company": 0,
+        },
+        "top_vendors": [],
+        "cross_track_highlights": [
+            {
+                "hospital_name": "臺北榮民總醫院",
+                "source_label": "115.02.01 官方照服員申請辦法 PDF",
+                "vendors": [
+                    {
+                        "pdf_name": "仁光照顧服務勞動社（中正樓）",
+                        "tender_name": "有限責任臺北市仁光照顧服務勞動合作社",
+                        "note": "同時出現於公開看護標案（4 標）",
+                    },
+                    {
+                        "pdf_name": "萬洲通國際企業股份有限公司（思源樓等四棟）",
+                        "tender_name": "萬洲通國際企業股份有限公司",
+                        "note": "同時名列公開標案前 3 大得標廠商（18 標，NT$ 150,900,000）",
+                    },
+                ],
+            }
+        ],
+    }
+
+    if companies_path and companies_path.exists():
+        raw_comp = json.loads(companies_path.read_text(encoding="utf-8"))
+        result["enriched_registry_count"] = len(raw_comp) if isinstance(raw_comp, (dict, list)) else 0
+
+    if not report_path.exists():
+        return result
+
+    lines = report_path.read_text(encoding="utf-8").splitlines()
+    for line in lines:
+        if m := re.search(r"群組總數：\*\*(\d+)\*\*", line):
+            result["cluster_count"] = int(m.group(1))
+        elif m := re.search(r"多實體／別名合併群組：\*\*(\d+)\*\*", line):
+            result["multi_entity_clusters"] = int(m.group(1))
+        elif m := re.search(r"標案總金額合計：\*\*NT\$\s*([\d,]+)\*\*", line):
+            result["total_award_amount_ntd"] = _parse_int(m.group(1))
+        elif m := re.match(r"^\|\s*`(company|business|cooperative|other)`\s*\|\s*(\d+)\s*\|$", line):
+            result["entity_types"][m.group(1)] = int(m.group(2))
+        elif m := re.match(
+            r"^\|\s*`(licensed_matched|unmatched_non_broker|unmatched_company)`\s*\|\s*(\d+)\s*\|",
+            line,
+        ):
+            result["wda_statuses"][m.group(1)] = int(m.group(2))
+        elif m := re.match(
+            r"^\|\s*([^|]+?)\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*(\d+)\s*\|\s*([\d,]+)\s*\|\s*`([^`]+)`\s*\|$",
+            line,
+        ):
+            result["top_vendors"].append(
+                {
+                    "name": m.group(1).strip(),
+                    "entity_type": m.group(2).strip(),
+                    "tax_id": m.group(3).strip(),
+                    "tender_count": int(m.group(4)),
+                    "total_award_amount_ntd": _parse_int(m.group(5)),
+                    "wda_status": m.group(6).strip(),
+                }
+            )
+
+    return result
+
+
+def _sanitize_evidence(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """移除本機 artifact_path，避免絕對路徑或使用者目錄外洩。"""
+    sanitized: list[dict[str, Any]] = []
+    for item in evidence:
+        sanitized.append(
+            {
+                "source_url": item.get("source_url") or "",
+                "artifact_type": item.get("artifact_type") or "html",
+                "artifact_sha256": item.get("artifact_sha256"),
+                "page_number": item.get("page_number"),
+                "verbatim_quote": item.get("verbatim_quote") or "",
+            }
+        )
+    return sanitized
+
+
+def build_site_payload(
+    targets_path: Path = Path("src/hospital_care_guide/workflows/hospital_targets.json"),
+    fees_dir: Path = Path("data/processed/hospital_fees"),
+    report_path: Path = Path("data/processed/entity_resolution_report.md"),
+    companies_path: Path = Path("data/processed/companies.json"),
+) -> dict[str, Any]:
+    """組裝靜態網站所需的去識別化 JSON 資料。"""
+    targets = json.loads(targets_path.read_text(encoding="utf-8"))
+    fee_bundles: dict[str, dict[str, Any]] = {}
+
+    if fees_dir.exists():
+        for path in sorted(fees_dir.glob("*.json")):
+            bundle = json.loads(path.read_text(encoding="utf-8"))
+            hid = str(bundle.get("extraction", {}).get("hospital_id") or path.stem)
+            fee_bundles[hid] = bundle
+
+    hospitals: list[dict[str, Any]] = []
+    for target in targets:
+        hid = target["hospital_id"]
+        bundle = fee_bundles.get(hid)
+        if bundle:
+            extraction = HospitalFeeExtraction.model_validate(bundle["extraction"])
+            raw_verif = bundle.get("verification")
+            if raw_verif:
+                verif = reconcile_fee_verification(
+                    extraction, FeeVerificationReport.model_validate(raw_verif)
+                )
+                verdict = verif.verdict
+                verif_summary = verif.summary
+                verif_issues = [i.model_dump() for i in verif.issues]
+                det_warnings = verif.deterministic_warnings
+                verified_at = verif.verified_at
+            else:
+                verdict = "unverifiable"
+                verif_summary = "尚未完成獨立驗證。"
+                verif_issues = []
+                det_warnings = []
+                verified_at = None
+
+            ext_dict = extraction.model_dump()
+            hospitals.append(
+                {
+                    "hospital_id": hid,
+                    "name": target["name"],
+                    "level": target["level"],
+                    "county": target["county"],
+                    "official_domain": target["official_domain"],
+                    "status": "covered",
+                    "verdict": verdict,
+                    "service_model": ext_dict["service_model"],
+                    "fee_12h_ntd": ext_dict["fee_12h_ntd"],
+                    "fee_24h_ntd": ext_dict["fee_24h_ntd"],
+                    "meal_fee_ntd": ext_dict["meal_fee_ntd"],
+                    "meal_fee_policy": ext_dict["meal_fee_policy"],
+                    "cny_surcharge": ext_dict["cny_surcharge"],
+                    "isolation_or_special_surcharge": ext_dict["isolation_or_special_surcharge"],
+                    "effective_date": ext_dict["effective_date"],
+                    "notes": ext_dict["notes"],
+                    "evidence": _sanitize_evidence(ext_dict["evidence"]),
+                    "verification": {
+                        "summary": verif_summary,
+                        "verified_at": verified_at,
+                        "issues": verif_issues,
+                        "deterministic_warnings": det_warnings,
+                    },
+                }
+            )
+        else:
+            hospitals.append(
+                {
+                    "hospital_id": hid,
+                    "name": target["name"],
+                    "level": target["level"],
+                    "county": target["county"],
+                    "official_domain": target["official_domain"],
+                    "status": "pending",
+                    "verdict": "pending",
+                    "service_model": "pending",
+                    "fee_12h_ntd": None,
+                    "fee_24h_ntd": None,
+                    "meal_fee_ntd": None,
+                    "meal_fee_policy": "unknown",
+                    "cny_surcharge": {
+                        "rule_type": "not_specified",
+                        "multiplier": None,
+                        "flat_add_ntd": None,
+                        "days_description": None,
+                        "raw_text": None,
+                    },
+                    "isolation_or_special_surcharge": None,
+                    "effective_date": None,
+                    "notes": "尚待後續批次蒐集與獨立驗證官方公告。",
+                    "evidence": [],
+                    "verification": None,
+                }
+            )
+
+    hospitals.sort(
+        key=lambda h: (VERDICT_SORT_ORDER.get(h["verdict"], 9), h["county"], h["name"])
+    )
+
+    track_b = _parse_track_b_report(report_path, companies_path)
+    covered = sum(1 for h in hospitals if h["status"] == "covered")
+    verified = sum(1 for h in hospitals if h["verdict"] == "verified")
+
+    return {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "kpis": {
+            "total_target_hospitals": len(hospitals),
+            "covered_hospitals": covered,
+            "verified_hospitals": verified,
+            "track_b_clusters": track_b["cluster_count"],
+            "track_b_total_award_ntd": track_b["total_award_amount_ntd"],
+        },
+        "hospitals": hospitals,
+        "track_b": track_b,
+    }
+
+
+def assert_no_privacy_leaks(output_dir: Path) -> None:
+    """掃描輸出目錄所有文字檔，只要命中禁詞或個資格式立即中止。"""
+    for path in sorted(output_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        if path.suffix.lower() not in TEXT_SUFFIXES and path.name != "_headers":
+            continue
+        content = path.read_text(encoding="utf-8", errors="replace")
+        for rule_name, pattern in FORBIDDEN_LEAK_PATTERNS:
+            match = pattern.search(content)
+            if match:
+                rel = path.relative_to(output_dir)
+                raise ValueError(
+                    f"隱私檢查未通過：{rel} 命中規則 {rule_name}（片段：{match.group(0)}）"
+                )
+
+
+def build_static_site(
+    output_dir: Path = Path("site/dist"),
+    targets_path: Path = Path("src/hospital_care_guide/workflows/hospital_targets.json"),
+    fees_dir: Path = Path("data/processed/hospital_fees"),
+    report_path: Path = Path("data/processed/entity_resolution_report.md"),
+    companies_path: Path = Path("data/processed/companies.json"),
+) -> dict[str, Any]:
+    """建置完整靜態網站輸出並執行 fail-closed 隱私檢查。"""
+    if output_dir.exists():
+        shutil.rmtree(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    for asset_name in ("index.html", "styles.css", "app.js", "_headers", "robots.txt"):
+        src = ASSETS_DIR / asset_name
+        shutil.copy2(src, output_dir / asset_name)
+
+    payload = build_site_payload(
+        targets_path=targets_path,
+        fees_dir=fees_dir,
+        report_path=report_path,
+        companies_path=companies_path,
+    )
+    data_dir = output_dir / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "site_data.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    # 最後一步強制檢查所有輸出檔案，防止開發過程中誤混入路徑或帳號識別。
+    assert_no_privacy_leaks(output_dir)
+    return payload

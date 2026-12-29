@@ -84,5 +84,14 @@
 
 ### 2.3 自動化驗收測試
 
-- `uv run pytest -v`：**13 passed**（含 TWCompany 三種形狀解析、PCC 排除落選與流標、Union-Find 分群 P/R=1.0 與 WDA 狀態分類、裁判書 Stage 1 召回率／逐字引句防幻覺／F1 工具、Track A 確定性檢核與 verdict 強制升級）。
+- `uv run pytest -v`：**19 passed**（含 TWCompany 三種形狀解析、PCC 排除落選與流標、Union-Find 分群 P/R=1.0 與 WDA 狀態分類、裁判書 Stage 1 召回率／逐字引句防幻覺／F1 工具、Track A 確定性檢核與 verdict 強制升級，以及靜態網站建置與隱私洩漏阻斷測試）。
 - `uv run hcg verify-fees`：3 家醫學中心輸出表格正常，無異常崩潰。
+
+### 2.4 靜態網站與 Cloudflare Pages Direct Upload
+
+- 新增 `uv run hcg build-site --output site/dist`（[site_builder.py](src/hospital_care_guide/site_builder.py)）：
+  - 來源僅取去個資的 `hospital_targets.json`、`data/processed/hospital_fees/*.json`、`entity_resolution_report.md` 與 `companies.json` 筆數，**不讀取**含自然人身分證字號的 `pcc_awards.json` 與 `entity_clusters.json`。
+  - 移除每筆證據錨點中的本機 `artifact_path`，只保留公開 `source_url`、SHA-256、頁碼與逐字引句。
+  - **Fail-closed 隱私閘門**：每次建置強制掃描所有 `.html`/`.css`/`.js`/`.json`/`.txt`/`_headers`，命中 `sunpochin`（不分大小寫）、`/Users/`、`C:\Users\`、`github.com/`、`@gmail.com` 或 ROC 身分證字號樣式即拋出例外中止。
+- 部署策略：採用 **Cloudflare Pages Direct Upload**（專案名 `tw-hospital-care-guide`，以 `--force` 建立真正 Pages 專案以避免 Wrangler v4 導向 `*.workers.dev`），無 GitHub 整合，正式網址為 `https://tw-hospital-care-guide.pages.dev`（搭配 `_headers` CSP、`Referrer-Policy: no-referrer` 與 `robots.txt` `Disallow: /`）。
+- 排除方案：Vercel（Hobby 預設預覽網址會帶 `<username>-projects`）及 Cloudflare Workers `*.workers.dev`（帳號層級子網域容易暴露 Email 前綴）。

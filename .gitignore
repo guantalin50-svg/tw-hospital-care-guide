@@ -12,5 +12,6 @@ data/raw/
 data/processed/pcc_awards.json
 data/processed/entity_clusters.json
 dist/
+site/dist/
 build/
 *.egg-info/
