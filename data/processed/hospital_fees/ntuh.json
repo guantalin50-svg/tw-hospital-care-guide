@@ -1,0 +1,128 @@
+{
+  "extraction": {
+    "cny_surcharge": {
+      "days_description": null,
+      "flat_add_ntd": null,
+      "multiplier": null,
+      "raw_text": null,
+      "rule_type": "not_specified"
+    },
+    "effective_date": "113.08.12",
+    "evidence": [
+      {
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/integrated_care_flyer_20260603.pdf",
+        "artifact_sha256": "c647686c0d8c6a3c10bbd5e69b969b991deb6b400f4a1ea3c163e2c0c792e919",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://www.ntuh.gov.tw/ntuh/news/detail?id=nws-ntvrcfd3w8p0&board=a",
+        "verbatim_quote": "收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應，請您協助簽署同意書，團隊服務後請您協助完成滿意度調查"
+      },
+      {
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/integrated_care_flyer_20260603.pdf",
+        "artifact_sha256": "c647686c0d8c6a3c10bbd5e69b969b991deb6b400f4a1ea3c163e2c0c792e919",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://www.ntuh.gov.tw/ntuh/news/detail?id=nws-ntvrcfd3w8p0&board=a",
+        "verbatim_quote": "東址 8C、8D神經外科及 15B 神經內科病房，並逐步擴大辦理\n*排除條件：住院非健保身分者、入住健保隔離床位者"
+      },
+      {
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/integrated_care_flyer_20260603.pdf",
+        "artifact_sha256": "c647686c0d8c6a3c10bbd5e69b969b991deb6b400f4a1ea3c163e2c0c792e919",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://www.ntuh.gov.tw/ntuh/news/detail?id=nws-ntvrcfd3w8p0&board=a",
+        "verbatim_quote": "照護輔佐人員（護佐）接受護理師指派，協助病人住院期間照護指導及服務，包含：身體清潔與舒適照護、排泄照護、膳食、活動及安全維護等"
+      }
+    ],
+    "extracted_at": "2026-12-29T18:58:14.797194+00:00",
+    "extractor_model": "flash",
+    "fee_12h_ntd": null,
+    "fee_24h_ntd": null,
+    "hospital_id": "ntuh",
+    "hospital_name": "臺大醫院",
+    "isolation_or_special_surcharge": null,
+    "meal_fee_ntd": null,
+    "meal_fee_policy": "unknown",
+    "notes": "本文件為臺大醫院「住院整合照護服務」宣導單（非一對一看護收費標準）。文件未載明具體每日金額（元），僅載明「收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應，請您協助簽署同意書」。實施單位為東址 8C、8D神經外科及 15B 神經內科病房，並逐步擴大辦理；排除條件為住院非健保身分者、入住健保隔離床位者。聯絡電話：02-23123456 洽病房護理站，或轉 264253 整合照護管理師。",
+    "service_model": "shared_integrated"
+  },
+  "verification": {
+    "hospital_id": "ntuh",
+    "verdict": "unverifiable",
+    "verifier_model": "inherit",
+    "verified_at": "2026-12-29T18:58:37.474226+00:00",
+    "issues": [
+      {
+        "field": "fee_24h_ntd",
+        "extracted_value": null,
+        "observed_value": "未載明具體金額（原文：「收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應」）",
+        "severity": "warning",
+        "reason": "原檔未載明任何新臺幣每日金額、健保給付金額、原民眾分擔金額，亦未明寫免費或 0 元。萃取填 null 並無幻覺，但此文件實質上無法用以判斷臺大醫院看護或整合照護之具體價格（fee_12h_ntd 亦為 null 且無一對一看護費率）。"
+      },
+      {
+        "field": "effective_date",
+        "extracted_value": "113.08.12",
+        "observed_value": "原由民眾分擔費用自113.08.12起擬由本院支應（民國113年8月12日，即2024-08-12；原檔無製表/公告日期與截止日）",
+        "severity": "warning",
+        "reason": "日期字串與原檔逐字相符，無抄錯。但該日期在原文中係「擬由本院支應」之預計起算日，非明確核定之全院收費表生效日，且距核對時間（2026-12-29）已逾兩年，無法單憑此宣導單確認現行政策是否延續。"
+      },
+      {
+        "field": "notes",
+        "extracted_value": "本文件為臺大醫院「住院整合照護服務」宣導單（非一對一看護收費標準）。文件未載明具體每日金額（元），僅載明「收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應，請您協助簽署同意書」。實施單位為東址 8C、8D神經外科及 15B 神經內科病房，並逐步擴大辦理；排除條件為住院非健保身分者、入住健保隔離床位者。聯絡電話：02-23123456 洽病房護理站，或轉 264253 整合照護管理師。",
+        "observed_value": "服務費用及時間全文句末另含「，團隊服務後請您協助完成滿意度調查」；圖示流程另載「簽署住院整合照護服務實施計畫同意書」；電話為 02-23123456 洽病房護理站或轉 264253 整合照護管理師",
+        "severity": "info",
+        "reason": "摘要與原檔事實完全相符，電話與分機號碼、實施病房及排除條件均正確，僅節錄句省略句末之滿意度調查文字（惟 evidence[0].verbatim_quote 已完整保留逐字原文）。"
+      },
+      {
+        "field": "meal_fee_policy",
+        "extracted_value": "unknown",
+        "observed_value": "服務內容載明「協助病人住院期間照護指導及服務，包含：身體清潔與舒適照護、排泄照護、膳食、活動及安全維護等」，未載明伙食費收費政策或金額",
+        "severity": "info",
+        "reason": "原檔所稱「膳食」係護佐協助病人之照護服務項目，並非看護或病人伙食費是否內含於費用之收費政策；萃取維持 meal_fee_policy=unknown 與 meal_fee_ntd=null 屬正確保守處理，無過度推論。"
+      },
+      {
+        "field": "isolation_or_special_surcharge",
+        "extracted_value": null,
+        "observed_value": "*排除條件：住院非健保身分者、入住健保隔離床位者",
+        "severity": "info",
+        "reason": "原檔未載明隔離或特殊加價費率；「入住健保隔離床位者」係不適用整合照護服務之排除條件而非加價規則，萃取維持 null 並於 notes 及 evidence[1] 完整保留排除條件，處理正確。"
+      },
+      {
+        "field": "cny_surcharge.rule_type",
+        "extracted_value": "not_specified",
+        "observed_value": "原檔未提及春節或國定假日加價規則",
+        "severity": "info",
+        "reason": "cny_surcharge 各子欄位（multiplier、flat_add_ntd、days_description、raw_text）皆為 null 且 rule_type 為 not_specified，與原檔相符，無幻覺。"
+      }
+    ],
+    "deterministic_warnings": [
+      "missing_fee_amounts: fee_12h_ntd 與 fee_24h_ntd 皆為 null，原檔未載明任何具體金額（元）。",
+      "tentative_wording: 原檔使用「擬由本院支應」，非明確核定或永久免費承諾，且未附原民眾分擔金額或截止日期。",
+      "limited_ward_scope: 僅適用東址 8C、8D 神經外科及 15B 神經內科病房，並排除住院非健保身分者與入住健保隔離床位者。",
+      "roc_date_format_and_age: effective_date 為民國年格式 113.08.12（2024-08-12），原檔無製表或公告日期，且與檔名日期標記 20260603 不同。",
+      "missing_meal_and_cny_rules: 原檔未載明伙食費收費政策（meal_fee_policy=unknown）及春節加價規則（cny_surcharge.rule_type=not_specified）。"
+    ],
+    "corrected_fields": {},
+    "summary": "經親自檢視原檔 PDF（共 1 頁，內容清晰）並實算 SHA-256（c647686c0d8c6a3c10bbd5e69b969b991deb6b400f4a1ea3c163e2c0c792e919，與 JSON 完全吻合），確認待核對萃取結果忠實無幻覺、無任何 critical 錯誤：hospital_id（ntuh）、hospital_name（臺大醫院）、service_model（shared_integrated）、effective_date（113.08.12）、notes 內之實施病房／排除條件／電話（02-23123456 轉 264253），以及全部 3 段 evidence.verbatim_quote 皆與原檔 100% 逐字相符；未載明之費用、伙食費政策與春節加價均誠實留空或標記 unknown／not_specified，亦未誤將隔離床位排除條件當作隔離加價。惟因原檔為東址 8C、8D、15B 試辦病房宣導單，未載明任何具體金額（元）、原本分擔費用、期限、伙食費政策或春節加價規則，且係「擬由本院支應」之預計性表述，實質上無法據以判斷實際收費價格，故保守判定為 unverifiable（無需修正萃取欄位，corrected_fields 為空）。"
+  },
+  "tokens": {
+    "discover": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_tokens": 0,
+      "total_tokens": 0
+    },
+    "extract": {
+      "input_tokens": 42954,
+      "output_tokens": 3612,
+      "cache_read_tokens": 104994,
+      "total_tokens": 151560
+    },
+    "verify": {
+      "input_tokens": 12150,
+      "output_tokens": 12285,
+      "cache_read_tokens": 138358,
+      "total_tokens": 162793
+    }
+  }
+}

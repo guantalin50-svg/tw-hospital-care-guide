@@ -1,0 +1,101 @@
+"""衛福部「住院整合照護服務」核定名單暖身匯入器（CSV / JSON / 多頁 PDF 文字抽取）。"""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel
+from pypdf import PdfReader
+
+
+class MohwIntegratedCareRecord(BaseModel):
+    hospital_name: str
+    level: str | None = None
+    county: str | None = None
+    approved_beds: int | None = None
+    max_daily_copay_ntd: int | None = None
+    contact_phone: str | None = None
+    raw_line: str | None = None
+
+
+def _parse_optional_int(value: Any) -> int | None:
+    if value is None:
+        return None
+    digits = re.sub(r"[^\d]", "", str(value))
+    return int(digits) if digits else None
+
+
+def _extract_from_pdf(path: Path) -> list[MohwIntegratedCareRecord]:
+    reader = PdfReader(str(path))
+    records: list[MohwIntegratedCareRecord] = []
+    # 衛福部 PDF 多為跨頁表格，先依行抽取含醫院關鍵字與金額的紀錄供後續覆核。
+    hospital_re = re.compile(r"([\u4e00-\u9fffA-Za-z0-9()（）]+?(?:醫院|醫學中心|分院))")
+    for page in reader.pages:
+        text = page.extract_text() or ""
+        for raw_line in text.splitlines():
+            line = raw_line.strip()
+            if not line or "核定" in line and "床數" in line:
+                continue
+            match = hospital_re.search(line)
+            if not match:
+                continue
+            level = next((lv for lv in ("醫學中心", "區域醫院", "地區醫院") if lv in line), None)
+            copay_match = re.search(r"(\d{3,4})\s*元", line)
+            records.append(
+                MohwIntegratedCareRecord(
+                    hospital_name=match.group(1),
+                    level=level,
+                    max_daily_copay_ntd=int(copay_match.group(1)) if copay_match else None,
+                    raw_line=line,
+                )
+            )
+    return records
+
+
+def load_mohw_integrated_care(path: Path) -> list[MohwIntegratedCareRecord]:
+    """載入衛福部住院整合照護服務核定名冊。"""
+    suffix = path.suffix.lower()
+    if suffix == ".pdf":
+        return _extract_from_pdf(path)
+
+    raw_bytes = path.read_bytes()
+    text = None
+    for enc in ("utf-8-sig", "utf-8", "cp950", "big5"):
+        try:
+            text = raw_bytes.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    if text is None:
+        text = raw_bytes.decode("utf-8", errors="replace")
+
+    if suffix == ".json":
+        payload = json.loads(text)
+        rows = payload if isinstance(payload, list) else payload.get("records", [])
+    elif suffix == ".csv":
+        rows = list(csv.DictReader(text.splitlines()))
+    else:
+        raise ValueError(f"不支援的衛福部名冊格式: {path.suffix}")
+
+    records: list[MohwIntegratedCareRecord] = []
+    for row in rows:
+        name = str(row.get("醫院名稱") or row.get("hospital_name") or "").strip()
+        if not name:
+            continue
+        records.append(
+            MohwIntegratedCareRecord(
+                hospital_name=name,
+                level=str(row.get("評鑑層級") or row.get("層級") or row.get("level") or "").strip() or None,
+                county=str(row.get("縣市別") or row.get("縣市") or row.get("county") or "").strip() or None,
+                approved_beds=_parse_optional_int(row.get("核定床數") or row.get("approved_beds")),
+                max_daily_copay_ntd=_parse_optional_int(
+                    row.get("每日最高自負額") or row.get("民眾自負額") or row.get("max_daily_copay_ntd")
+                ),
+                contact_phone=str(row.get("聯絡電話") or row.get("contact_phone") or "").strip() or None,
+            )
+        )
+    return records

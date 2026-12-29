@@ -1,0 +1,185 @@
+[
+  {
+    "case": "clean_valid",
+    "expected_verdict": "verified",
+    "expected_warning_prefixes": [],
+    "extraction": {
+      "hospital_id": "ntuh",
+      "hospital_name": "臺大醫院",
+      "extracted_at": "2026-12-30T00:00:00+00:00",
+      "extractor_model": "flash",
+      "fee_12h_ntd": 1500,
+      "fee_24h_ntd": 2800,
+      "meal_fee_ntd": 150,
+      "meal_fee_policy": "separate",
+      "cny_surcharge": {
+        "rule_type": "multiplier",
+        "multiplier": 2.0,
+        "flat_add_ntd": null,
+        "days_description": "除夕至初三",
+        "raw_text": "農曆除夕至初三期間收費以二倍計算。"
+      },
+      "isolation_or_special_surcharge": "隔離病房每日加收300元",
+      "effective_date": "114/01/01",
+      "service_model": "one_on_one",
+      "notes": null,
+      "evidence": [
+        {
+          "source_url": "https://www.ntuh.gov.tw/example.pdf",
+          "artifact_path": "data/raw/hospital_fees/ntuh/example.pdf",
+          "artifact_sha256": "abc123",
+          "artifact_type": "pdf",
+          "page_number": 1,
+          "verbatim_quote": "12小時1,500元，24小時2,800元，伙食費另計150元"
+        }
+      ]
+    },
+    "verifier_report": {
+      "hospital_id": "ntuh",
+      "verdict": "verified",
+      "verifier_model": "inherit",
+      "verified_at": "2026-12-30T00:01:00+00:00",
+      "issues": [],
+      "deterministic_warnings": [],
+      "corrected_fields": {},
+      "summary": "所有數字與春節規則皆與原檔一致。"
+    }
+  },
+  {
+    "case": "swapped_12h_24h",
+    "expected_verdict": "needs_correction",
+    "expected_warning_prefixes": ["swapped_or_invalid_12h_24h"],
+    "extraction": {
+      "hospital_id": "vghtpe",
+      "hospital_name": "臺北榮民總醫院",
+      "extracted_at": "2026-12-30T00:00:00+00:00",
+      "extractor_model": "flash",
+      "fee_12h_ntd": 2800,
+      "fee_24h_ntd": 1600,
+      "meal_fee_ntd": null,
+      "meal_fee_policy": "unknown",
+      "cny_surcharge": {
+        "rule_type": "not_specified",
+        "multiplier": null,
+        "flat_add_ntd": null,
+        "days_description": null,
+        "raw_text": null
+      },
+      "isolation_or_special_surcharge": null,
+      "effective_date": "2025-01-01",
+      "service_model": "one_on_one",
+      "notes": null,
+      "evidence": [
+        {
+          "source_url": "https://www.vghtpe.gov.tw/example.pdf",
+          "artifact_path": "data/raw/hospital_fees/vghtpe/example.pdf",
+          "artifact_sha256": "def456",
+          "artifact_type": "pdf",
+          "page_number": 1,
+          "verbatim_quote": "12小時1,600元，24小時2,800元"
+        }
+      ]
+    },
+    "verifier_report": {
+      "hospital_id": "vghtpe",
+      "verdict": "verified",
+      "verifier_model": "inherit",
+      "verified_at": "2026-12-30T00:01:00+00:00",
+      "issues": [],
+      "deterministic_warnings": [],
+      "corrected_fields": {},
+      "summary": "假設上游驗證漏看抄反錯誤，須由確定性檢核強制升級。"
+    }
+  },
+  {
+    "case": "hallucinated_cny_3x",
+    "expected_verdict": "needs_correction",
+    "expected_warning_prefixes": ["cny_multiplier_out_of_range"],
+    "extraction": {
+      "hospital_id": "cgmh_linkou",
+      "hospital_name": "林口長庚紀念醫院",
+      "extracted_at": "2026-12-30T00:00:00+00:00",
+      "extractor_model": "flash",
+      "fee_12h_ntd": 1400,
+      "fee_24h_ntd": 2600,
+      "meal_fee_ntd": 200,
+      "meal_fee_policy": "separate",
+      "cny_surcharge": {
+        "rule_type": "multiplier",
+        "multiplier": 3.5,
+        "flat_add_ntd": null,
+        "days_description": "春節期間",
+        "raw_text": "春節三點五倍"
+      },
+      "isolation_or_special_surcharge": null,
+      "effective_date": "114/02/01",
+      "service_model": "one_on_one",
+      "notes": null,
+      "evidence": [
+        {
+          "source_url": "https://www.cgmh.org.tw/example.html",
+          "artifact_path": "data/raw/hospital_fees/cgmh_linkou/example.html",
+          "artifact_sha256": "ghi789",
+          "artifact_type": "html",
+          "page_number": null,
+          "verbatim_quote": "春節期間以雙倍計費"
+        }
+      ]
+    },
+    "verifier_report": {
+      "hospital_id": "cgmh_linkou",
+      "verdict": "needs_correction",
+      "verifier_model": "inherit",
+      "verified_at": "2026-12-30T00:01:00+00:00",
+      "issues": [
+        {
+          "field": "cny_surcharge.multiplier",
+          "extracted_value": "3.5",
+          "observed_value": "2.0",
+          "severity": "critical",
+          "reason": "原檔明確寫雙倍（2.0），模型幻覺輸出 3.5 倍。"
+        }
+      ],
+      "deterministic_warnings": [],
+      "corrected_fields": {"cny_surcharge.multiplier": 2.0},
+      "summary": "抓到春節倍率幻覺。"
+    }
+  },
+  {
+    "case": "missing_provenance",
+    "expected_verdict": "needs_correction",
+    "expected_warning_prefixes": ["missing_provenance", "ungrounded_fee_values"],
+    "extraction": {
+      "hospital_id": "mmh",
+      "hospital_name": "馬偕紀念醫院",
+      "extracted_at": "2026-12-30T00:00:00+00:00",
+      "extractor_model": "flash",
+      "fee_12h_ntd": 1500,
+      "fee_24h_ntd": 2700,
+      "meal_fee_ntd": null,
+      "meal_fee_policy": "unknown",
+      "cny_surcharge": {
+        "rule_type": "not_specified",
+        "multiplier": null,
+        "flat_add_ntd": null,
+        "days_description": null,
+        "raw_text": null
+      },
+      "isolation_or_special_surcharge": null,
+      "effective_date": null,
+      "service_model": "one_on_one",
+      "notes": null,
+      "evidence": []
+    },
+    "verifier_report": {
+      "hospital_id": "mmh",
+      "verdict": "verified",
+      "verifier_model": "inherit",
+      "verified_at": "2026-12-30T00:01:00+00:00",
+      "issues": [],
+      "deterministic_warnings": [],
+      "corrected_fields": {},
+      "summary": "缺證據錨點時必須被強制退回。"
+    }
+  }
+]
