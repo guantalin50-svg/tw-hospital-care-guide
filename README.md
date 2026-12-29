@@ -8,7 +8,9 @@
 ![License](https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square)
 [![Live Guide](https://img.shields.io/badge/live%20guide-pages.dev-10b981?style=flat-square)](https://tw-hospital-care-guide.pages.dev)
 
-[Contributing](CONTRIBUTING.md) · [Conventions](AGENTS.md) · [Architecture](TECHNICAL.md) · [Live Site](https://tw-hospital-care-guide.pages.dev) · [Issues](https://github.com/sunpochin/tw-hospital-care-guide/issues)
+[Live Demo](https://tw-hospital-care-guide.pages.dev) · [Contributing](CONTRIBUTING.md) · [Conventions](AGENTS.md) · [Architecture](TECHNICAL.md) · [Issues](https://github.com/sunpochin/tw-hospital-care-guide/issues)
+
+> **線上展示 / Live Site**: https://tw-hospital-care-guide.pages.dev — 透過此頁面即可直接瀏覽目前 8 家醫學中心的看護收費驗證結果與廠商對齊摘要，快速了解每一份貢獻將呈現給使用者的成果。
 
 本地端可重現的「台灣醫院照護非結構化資料管線」，結合 Python (`uv`) 確定性資料工程與 Antigravity 多代理工作流，專注於高含金量的兩條主線，不與政府網站驗證碼或 WAF 硬碰硬：
 
@@ -78,7 +80,7 @@ npx wrangler pages deploy site/dist --project-name tw-hospital-care-guide --bran
 
 ## Contributing
 
-Contributions are very welcome! All unit tests run offline with `uv run pytest -v` and require no API keys or scraping.
+Contributions are very welcome! Visit the live site at https://tw-hospital-care-guide.pages.dev to see what your contributions help build. All unit tests run offline with `uv run pytest -v` and require no API keys or scraping.
 
 - **Submit or correct a hospital fee standard**: Open a [Hospital Fee Update issue](.github/ISSUE_TEMPLATE/hospital-fee.yml) with the official URL and verbatim quote.
 - **Improve connectors, tests, or UI**: See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, good first contributions, and the PR checklist.
