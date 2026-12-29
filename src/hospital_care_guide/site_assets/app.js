@@ -247,6 +247,12 @@
       if (h.effective_date) {
         tags.appendChild(el("span", "tag", "生效／公告日：" + h.effective_date));
       }
+      if (h.cross_track_vendors && h.cross_track_vendors.length > 0) {
+        var names = h.cross_track_vendors.map(function (v) {
+          return v.tender_name;
+        }).join("、");
+        tags.appendChild(el("span", "tag tag-cross", "標案交叉印證：" + names));
+      }
       card.appendChild(tags);
 
       if (h.notes) {
@@ -307,6 +313,24 @@
       wrap.appendChild(ul);
       cross.appendChild(wrap);
     });
+
+    if (trackB.enriched_registry_count) {
+      cross.appendChild(
+        el("p", "muted", "目前已補齊商工／合作社登記資料：" + trackB.enriched_registry_count + " 筆。")
+      );
+    }
+
+    var reviewCandidates = trackB.manual_review_candidates || [];
+    if (reviewCandidates.length > 0) {
+      var reviewWrap = el("div", "cross-track-item");
+      reviewWrap.appendChild(el("strong", "", "高價值人工複核候選群組"));
+      var rUl = document.createElement("ul");
+      reviewCandidates.forEach(function (item) {
+        rUl.appendChild(el("li", "", item.group + "（" + item.status + "）：" + item.detail));
+      });
+      reviewWrap.appendChild(rUl);
+      cross.appendChild(reviewWrap);
+    }
 
     renderVendorRows(trackB.top_vendors || []);
   }

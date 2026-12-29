@@ -305,6 +305,12 @@ a:focus-visible {
   border-radius: 6px;
 }
 
+.tag-cross {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
 .card-notes {
   margin: 0;
   font-size: 0.88rem;

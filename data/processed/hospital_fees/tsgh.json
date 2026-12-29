@@ -1,0 +1,42 @@
+{
+  "extraction": {
+    "hospital_id": "tsgh",
+    "hospital_name": "三軍總醫院",
+    "extracted_at": "2026-12-29T19:47:03.771798+00:00",
+    "extractor_model": "flash",
+    "fee_12h_ntd": null,
+    "fee_24h_ntd": null,
+    "meal_fee_ntd": null,
+    "meal_fee_policy": "unknown",
+    "cny_surcharge": {
+      "rule_type": "not_specified",
+      "multiplier": null,
+      "flat_add_ntd": null,
+      "days_description": null,
+      "raw_text": null
+    },
+    "isolation_or_special_surcharge": null,
+    "effective_date": null,
+    "service_model": "unknown",
+    "notes": "未能取得可驗證原始檔：1. 透過 search_web 檢索 site:tsgh.ndmctsgh.edu.tw（包含 PDF 與網頁關鍵字：住院看護、照顧服務員、照服員、病患服務員、收費標準、住院整合照護），未發現含有明確 12小時／24小時看護價格、自負額或春節加價的三軍總醫院官方網頁或 PDF；搜尋結果僅指向一般住院服務／收費說明頁面（如 https://www.tsgh.ndmctsgh.edu.tw/Unit/30000/18760 、 https://wwwv.tsgh.ndmctsgh.edu.tw/DocDet/191/102548/31990/5320 、 https://wwwv.tsgh.ndmctsgh.edu.tw/unit/102513/32771 ）及人才招募系統（www1.ndmctsgh.edu.tw）。2. 以 curl -sSL 存取 https://www.tsgh.ndmctsgh.edu.tw/ 、 https://www.tsgh.ndmctsgh.edu.tw/Unit/30000/18760 、 https://wwwv.tsgh.ndmctsgh.edu.tw/DocDet/191/102548/31990/5320 及 https://www.ndmctsgh.edu.tw/ 均回傳 HTTP/2 403 與 Cloudflare 阻擋／驗證頁面（Attention Required! | Cloudflare）；存取 https://tsgh.ndmctsgh.edu.tw/ 則於 443 埠連線逾時（curl exit 28）。依規則未嘗試繞過 Cloudflare，故無法下載任何有效官方公告檔案。",
+    "evidence": []
+  },
+  "verification": {
+    "hospital_id": "tsgh",
+    "verdict": "unverifiable",
+    "verifier_model": "none",
+    "verified_at": "2026-12-29T19:47:03.771798+00:00",
+    "issues": [],
+    "deterministic_warnings": [
+      "missing_provenance: 缺少 evidence 來源錨點"
+    ],
+    "corrected_fields": {},
+    "summary": "1. 透過 search_web 檢索 site:tsgh.ndmctsgh.edu.tw（包含 PDF 與網頁關鍵字：住院看護、照顧服務員、照服員、病患服務員、收費標準、住院整合照護），未發現含有明確 12小時／24小時看護價格、自負額或春節加價的三軍總醫院官方網頁或 PDF；搜尋結果僅指向一般住院服務／收費說明頁面（如 https://www.tsgh.ndmctsgh.edu.tw/Unit/30000/18760 、 https://wwwv.tsgh.ndmctsgh.edu.tw/DocDet/191/102548/31990/5320 、 https://wwwv.tsgh.ndmctsgh.edu.tw/unit/102513/32771 ）及人才招募系統（www1.ndmctsgh.edu.tw）。2. 以 curl -sSL 存取 https://www.tsgh.ndmctsgh.edu.tw/ 、 https://www.tsgh.ndmctsgh.edu.tw/Unit/30000/18760 、 https://wwwv.tsgh.ndmctsgh.edu.tw/DocDet/191/102548/31990/5320 及 https://www.ndmctsgh.edu.tw/ 均回傳 HTTP/2 403 與 Cloudflare 阻擋／驗證頁面（Attention Required! | Cloudflare）；存取 https://tsgh.ndmctsgh.edu.tw/ 則於 443 埠連線逾時（curl exit 28）。依規則未嘗試繞過 Cloudflare，故無法下載任何有效官方公告檔案。"
+  },
+  "tokens": {
+    "input_tokens": 68837,
+    "output_tokens": 7014,
+    "cache_read_tokens": 432493,
+    "total_tokens": 508344
+  }
+}

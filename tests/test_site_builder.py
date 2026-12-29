@@ -36,9 +36,16 @@ def test_build_static_site_outputs_expected_files_and_sanitized_data(
     assert by_id["vghtpe"]["verdict"] == "verified"
     assert by_id["vghtpe"]["fee_12h_ntd"] == 1800
     assert by_id["vghtpe"]["fee_24h_ntd"] == 3000
+    assert len(by_id["vghtpe"]["cross_track_vendors"]) == 2
     assert by_id["cgmh_linkou"]["verdict"] == "verified"
     assert by_id["cgmh_linkou"]["service_model"] == "shared_integrated"
-    assert by_id["ntuh"]["verdict"] == "unverifiable"
+    # 多檔交叉佐證後，臺大醫院應通過獨立驗證。
+    assert by_id["ntuh"]["verdict"] == "verified"
+    assert by_id["ntuh"]["service_model"] == "shared_integrated"
+    assert by_id["skh"]["verdict"] == "verified"
+    assert by_id["skh"]["fee_12h_ntd"] == 1700
+    assert by_id["skh"]["fee_24h_ntd"] == 2800
+    assert by_id["tsgh"]["verdict"] == "unverifiable"
 
     # 不可將本機 artifact_path 輸出到任何公開證據物件。
     for hospital in loaded["hospitals"]:
@@ -46,6 +53,8 @@ def test_build_static_site_outputs_expected_files_and_sanitized_data(
             assert "artifact_path" not in ev
 
     assert loaded["track_b"]["cluster_count"] == 241
+    assert loaded["track_b"]["enriched_registry_count"] >= 42
+    assert len(loaded["track_b"]["manual_review_candidates"]) == 3
     assert len(loaded["track_b"]["top_vendors"]) == 15
     assert_no_privacy_leaks(out)
 

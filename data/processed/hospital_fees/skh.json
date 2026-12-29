@@ -1,0 +1,81 @@
+{
+  "extraction": {
+    "cny_surcharge": {
+      "days_description": "農曆春節期間 ( 自除夕上午 08:00 起至初四上午 08:00 止 )",
+      "flat_add_ntd": null,
+      "multiplier": 2,
+      "raw_text": "四、收費標準如遇農曆春節期間 ( 自除夕上午 08:00 起至初四上午 08:00 止 )，加倍收費。",
+      "rule_type": "multiplier"
+    },
+    "effective_date": "115.06 七修",
+    "evidence": [
+      {
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/skh/B2-GEN-05-住院須知手冊-ND.pdf",
+        "artifact_sha256": "70ffe676969f965e91404429601c54d1fc49a88b9d735639ad6b8a732410a1a4",
+        "artifact_type": "pdf",
+        "page_number": 27,
+        "source_url": "https://www.skh.org.tw/skh_resource/leap_do/gallery/8000/1791637204209/B2-GEN-05-%E4%BD%8F%E9%99%A2%E9%A0%88%E7%9F%A5%E6%89%8B%E5%86%8A-ND.pdf",
+        "verbatim_quote": "陸、自費聘僱照顧服務員須知 收費原則： 全日班 24 小時 2,800 元。 超過時間費用計算如下： 6 小時以內 700 元 超過 6 小時～ 12 小時以內 1,400 元 超過 12 小時～ 18 小時以內 2,100 元 超過 18 小時以上 2,800 元 半日班 12 小時 1,700 元。 超過時間費用計算如下： 3 小時以內 425 元 超過 3 小時～ 6 小時以內 850 元 超過 6 小時～ 9 小時以內 1,275 元 超過 9 小時以上 1,700 元 ＊備註： 一、費用每五天繳費一次，請依據護理站所開具之繳費通知單金額，逕付照服員，由照服員開立收據。 二、申請者若因故取消，請於前一天 21:00 之前通知管理中心，若未於時效前告知，則家屬仍應支付車馬費 300 元整。 ＊若申請當天到班者，需提前 2 小時告知取消。 三、照顧具有傳染性須隔離之患者每日另收營養補助費：（一）半日班：每日加收 150 元。（二）全日班：每日加收 300 元。 四、收費標準如遇農曆春節期間 ( 自除夕上午 08:00 起至初四上午 08:00 止 )，加倍收費。"
+      },
+      {
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/skh/B2-GEN-05-住院須知手冊-ND.pdf",
+        "artifact_sha256": "70ffe676969f965e91404429601c54d1fc49a88b9d735639ad6b8a732410a1a4",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://www.skh.org.tw/skh_resource/leap_do/gallery/8000/1791637204209/B2-GEN-05-%E4%BD%8F%E9%99%A2%E9%A0%88%E7%9F%A5%E6%89%8B%E5%86%8A-ND.pdf",
+        "verbatim_quote": "新光醫療財團法人 新光吳火獅紀念醫院 住院須知手冊 85.02 製定 115.06 七修"
+      }
+    ],
+    "extracted_at": "2026-12-29T19:47:03.772401+00:00",
+    "extractor_model": "flash",
+    "fee_12h_ntd": 1700,
+    "fee_24h_ntd": 2800,
+    "hospital_id": "skh",
+    "hospital_name": "新光吳火獅紀念醫院",
+    "isolation_or_special_surcharge": "照顧具有傳染性須隔離之患者每日另收營養補助費：（一）半日班：每日加收 150 元。（二）全日班：每日加收 300 元。",
+    "meal_fee_ntd": null,
+    "meal_fee_policy": "unknown",
+    "notes": "本手冊封面載明「85.02 製定、115.06 七修」。第 27 頁「陸、自費聘僱照顧服務員須知」：委託廠商派遣一對一照顧服務員。逾時費用：全日班超過時間 6 小時以內 700 元、超過 6～12 小時以內 1,400 元、超過 12～18 小時以內 2,100 元、超過 18 小時以上 2,800 元；半日班超過時間 3 小時以內 425 元、超過 3～6 小時以內 850 元、超過 6～9 小時以內 1,275 元、超過 9 小時以上 1,700 元。繳費每五天一次，依護理站開具之繳費通知單金額逕付照服員並由照服員開立收據。取消規定：前一天 21:00 前通知管理中心，未依時效告知須付車馬費 300 元；申請當天到班者需提前 2 小時告知取消。照服中心電話 (02)2833-2211 轉 702461。手冊未提及照服員餐費（僅隔離患者另收營養補助費），亦未提及衛福部住院整合照護共照方案。第 28 頁另載有「特聘護理師」代為申請聯絡大台北居家護理所（每聘用五天及停聘時至地下三樓護理部繳費），未載明收費金額。",
+    "service_model": "one_on_one"
+  },
+  "verification": {
+    "hospital_id": "skh",
+    "verdict": "verified",
+    "verifier_model": "inherit",
+    "verified_at": "2026-12-29T19:53:18.825397+00:00",
+    "issues": [
+      {
+        "field": "evidence[1].verbatim_quote",
+        "extracted_value": "新光醫療財團法人 新光吳火獅紀念醫院 住院須知手冊 85.02 製定 115.06 七修",
+        "observed_value": "住院須知手冊 ... 85.02 製定 115.06 七修（PDF 文字層未包含封面醫院名稱 Logo）",
+        "severity": "info",
+        "reason": "第 1 頁文字層確認包含「住院須知手冊」、「85.02 製定」、「115.06 七修」；「新光醫療財團法人 新光吳火獅紀念醫院」未出現在文字層中（多為封面圖片 Logo，非內容幻覺）。本次讀取環境未回傳 page_image 內容，係依 PDF 文字層逐字核對。"
+      }
+    ],
+    "deterministic_warnings": [
+      "effective_date_unusual_format: 115.06 七修（預期民國如 113/01/01 或 ISO 2024-01-01）"
+    ],
+    "corrected_fields": {},
+    "summary": "經親自讀取原檔 B2-GEN-05-住院須知手冊-ND.pdf 之 PDF 文字層（第 1、27、28 頁），所有重要收費數字、逾時級距、春節加倍規則（除夕上午 08:00 至初四上午 08:00）、隔離營養補助費（半日班 150 元/日、全日班 300 元/日）、生效日期（115.06 七修）、取消車馬費（300 元）、服務模式（one_on_one）及聯絡資訊均與原檔逐字相符，無任何幻覺、抄反、單位錯誤或遺漏例外條款。照服員一般餐費於第 27 頁確實未提及，meal_fee_policy 標為 unknown 正確。判定為 verified。"
+  },
+  "tokens": {
+    "discover": {
+      "input_tokens": 72743,
+      "output_tokens": 9826,
+      "cache_read_tokens": 360719,
+      "total_tokens": 443288
+    },
+    "extract": {
+      "input_tokens": 190854,
+      "output_tokens": 11817,
+      "cache_read_tokens": 980167,
+      "total_tokens": 1182838
+    },
+    "verify": {
+      "input_tokens": 63261,
+      "output_tokens": 3915,
+      "cache_read_tokens": 143439,
+      "total_tokens": 210615
+    }
+  }
+}

@@ -10,8 +10,8 @@
 | :--- | ---: |
 | `company` | 36 |
 | `business` | 22 |
-| `cooperative` | 6 |
-| `other` | 177 |
+| `cooperative` | 7 |
+| `other` | 176 |
 
 ## 勞動部評鑑對齊狀態
 

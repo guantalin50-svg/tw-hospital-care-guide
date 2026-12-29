@@ -1,0 +1,94 @@
+{
+  "extraction": {
+    "cny_surcharge": {
+      "days_description": null,
+      "flat_add_ntd": null,
+      "multiplier": null,
+      "raw_text": null,
+      "rule_type": "not_specified"
+    },
+    "effective_date": null,
+    "evidence": [
+      {
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/femh/fee_page.html",
+        "artifact_sha256": "4a282468a0f878b0ece6340900e6fcef7250af1dfea1118d591a20b5dd56437c",
+        "artifact_type": "html",
+        "page_number": null,
+        "source_url": "https://www.femh.org.tw/research/news_detail?NewsNo=15013&Class=0",
+        "verbatim_quote": "本計畫係提供病人因疾病住院期間伴隨之必要住院日常生活照護服務（包含身體清潔、舒適照護、排泄照護、膳食、餵食、翻身等照護工作），與現行自聘照顧服務員24小時1對1照顧方式不同。"
+      },
+      {
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/femh/fee_page.html",
+        "artifact_sha256": "4a282468a0f878b0ece6340900e6fcef7250af1dfea1118d591a20b5dd56437c",
+        "artifact_type": "html",
+        "page_number": null,
+        "source_url": "https://www.femh.org.tw/research/news_detail?NewsNo=15013&Class=0",
+        "verbatim_quote": "每日新臺幣 1,000 元"
+      },
+      {
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/femh/fee_page.html",
+        "artifact_sha256": "4a282468a0f878b0ece6340900e6fcef7250af1dfea1118d591a20b5dd56437c",
+        "artifact_type": "html",
+        "page_number": null,
+        "source_url": "https://www.femh.org.tw/research/news_detail?NewsNo=15013&Class=0",
+        "verbatim_quote": "每小時新臺幣 42 元"
+      }
+    ],
+    "extracted_at": "2026-12-29T19:47:03.772135+00:00",
+    "extractor_model": "flash",
+    "fee_12h_ntd": null,
+    "fee_24h_ntd": null,
+    "hospital_id": "femh",
+    "hospital_name": "亞東紀念醫院",
+    "isolation_or_special_surcharge": null,
+    "meal_fee_ntd": null,
+    "meal_fee_policy": "unknown",
+    "notes": "本頁僅刊載衛生福利部「住院整合照護服務試辦計畫」（護理部，頁面日期：2026年06月01日），未提及1對1自聘照顧服務員收費標準。住院整合照護收費：1. 醫院依實際服務之住院日數收取（自住院之日起算至出院日之前1日）：每日新臺幣 1,000 元；2. 出院當日超過中午12時離院者，依實際服務時數計算收費：每小時新臺幣 42 元。諮詢專線：0917-667276。",
+    "service_model": "shared_integrated"
+  },
+  "verification": {
+    "hospital_id": "femh",
+    "verdict": "verified",
+    "verifier_model": "inherit",
+    "verified_at": "2026-12-29T19:49:39.595624+00:00",
+    "issues": [
+      {
+        "field": "effective_date",
+        "extracted_value": null,
+        "observed_value": "2026年06月01日（頁面發布日期，非明示生效日）",
+        "severity": "info",
+        "reason": "原檔上方日期欄為 2026年06月01日，但內文未明寫費用生效日期；萃取結果將其記於 notes 且維持 effective_date 為 null，屬審慎且正確的處理。"
+      },
+      {
+        "field": "isolation_or_special_surcharge",
+        "extracted_value": null,
+        "observed_value": "(加護病房除外)",
+        "severity": "info",
+        "reason": "原檔第三點註明「住院期間(加護病房除外)」並未列示隔離或特殊加價金額，維持 null 正確，僅提醒範圍排除加護病房及頁面內嵌海報圖片（住院整合照護試辦計畫宣導海報_改3.jpg）未以文字呈現。"
+      }
+    ],
+    "deterministic_warnings": [],
+    "corrected_fields": {},
+    "summary": "經逐欄位核對 fee_page.html（SHA-256 與來源 URL 皆相符），亞東紀念醫院此頁僅刊載衛福部「住院整合照護服務試辦計畫」（護理部，頁面日期 2026年06月01日），並未載明1對1自聘看護收費。萃取結果正確將 service_model 標為 shared_integrated，未將整合照護自付額（每日新臺幣 1,000 元、出院當日逾中午12時每小時新臺幣 42 元）誤填為 fee_12h_ntd／fee_24h_ntd，春節加價與伙食費政策亦如實維持 not_specified／unknown，三則原文引句皆逐字吻合原檔第 859 行。無任何 critical 或 warning 問題，判定為 verified。"
+  },
+  "tokens": {
+    "discover": {
+      "input_tokens": 41443,
+      "output_tokens": 11977,
+      "cache_read_tokens": 571463,
+      "total_tokens": 624883
+    },
+    "extract": {
+      "input_tokens": 50833,
+      "output_tokens": 5637,
+      "cache_read_tokens": 230024,
+      "total_tokens": 286494
+    },
+    "verify": {
+      "input_tokens": 83853,
+      "output_tokens": 3246,
+      "cache_read_tokens": 104974,
+      "total_tokens": 192073
+    }
+  }
+}

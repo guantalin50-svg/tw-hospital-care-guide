@@ -95,3 +95,17 @@
   - **Fail-closed 隱私閘門**：每次建置強制掃描所有 `.html`/`.css`/`.js`/`.json`/`.txt`/`_headers`，命中 `sunpochin`（不分大小寫）、`/Users/`、`C:\Users\`、`github.com/`、`@gmail.com` 或 ROC 身分證字號樣式即拋出例外中止。
 - 部署策略：採用 **Cloudflare Pages Direct Upload**（專案名 `tw-hospital-care-guide`，以 `--force` 建立真正 Pages 專案以避免 Wrangler v4 導向 `*.workers.dev`），無 GitHub 整合，正式網址為 `https://tw-hospital-care-guide.pages.dev`（搭配 `_headers` CSP、`Referrer-Policy: no-referrer` 與 `robots.txt` `Disallow: /`）。
 - 排除方案：Vercel（Hobby 預設預覽網址會帶 `<username>-projects`）及 Cloudflare Workers `*.workers.dev`（帳號層級子網域容易暴露 Email 前綴）。
+
+### 2.5 第二批擴充實測（2026-12-30）
+
+- **Track A 多檔交叉佐證與新批次（6 家合計 6,344,331 tokens，其中快取讀取 5,218,256 / 82.2%）**：
+  - `hospital_fee_workflow.py` 擴充支援 `pre_discovered.artifacts` 多檔佐證清單；臺大醫院（`ntuh`）同時送審兩份整合照護宣導單與 `self_pay_fee_schedule.pdf`（項次 628，`000Z7033`），驗證結果由 `unverifiable` 提升為 **`verified`**（`shared_integrated`）。
+  - 新增 5 家醫學中心：`skh`（新光，**12h NT$1,700 / 24h NT$2,800**，春節除夕 08:00 至初四 08:00 ×2，`verified`）、`mmh`（馬偕，`shared_integrated`，`verified`，0 issues）、`femh`（亞東，`shared_integrated`，`verified`）、`wanfang`（萬芳，`shared_integrated`，`verified`），以及 `tsgh`（三總，未取得公開收費原檔，誠實判定 `unverifiable`）。
+  - 累積涵蓋 **8 / 25** 家醫院，其中 **7** 家通過獨立驗證。
+- **Track B 商工補齊與實體對齊更新**：
+  - 執行 `uv run hcg enrich-companies --limit 85` 新增查詢 **21** 筆，累積 **42** 筆商工／合作社登記資料（`companies.json`）。
+  - 重跑 `resolve-entities` 後 `cooperative` 群組由 **6 → 7**、`other` 由 **177 → 176**（總群組數維持 241）。
+- **CI 與展示站強化**：
+  - 新增 `.github/workflows/ci.yml`（執行 `uv run pytest -v`、`uv run hcg verify-fees` 與 `uv run hcg build-site --output site/dist` 隱私檢查）。
+  - 靜態網站加入醫院卡片「標案交叉印證」標籤、商工登記補齊筆數與高價值人工複核候選群組區塊。
+- **尚未取得之外部手動／會員下載資料**（依安全規範不繞過驗證碼或登入牆）：勞動部 `data.gov.tw` 私立就服機構評鑑 CSV/JSON、衛福部住院整合照護正式名單與司法院裁判書開放資料月包，待手動下載匯入後即可啟用對應連接器。

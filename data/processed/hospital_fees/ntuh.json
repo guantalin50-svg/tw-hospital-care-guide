@@ -7,7 +7,7 @@
       "raw_text": null,
       "rule_type": "not_specified"
     },
-    "effective_date": "113.08.12",
+    "effective_date": "2026-12-01",
     "evidence": [
       {
         "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/integrated_care_flyer_20260603.pdf",
@@ -18,23 +18,23 @@
         "verbatim_quote": "收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應，請您協助簽署同意書，團隊服務後請您協助完成滿意度調查"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/integrated_care_flyer_20260603.pdf",
-        "artifact_sha256": "c647686c0d8c6a3c10bbd5e69b969b991deb6b400f4a1ea3c163e2c0c792e919",
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/integrated_care_flyer_20240812.pdf",
+        "artifact_sha256": "deb47f07d8525a23c6c53115825a15cff402863f9c8b317b7fe5a3075974e55b",
         "artifact_type": "pdf",
         "page_number": 1,
         "source_url": "https://www.ntuh.gov.tw/ntuh/news/detail?id=nws-ntvrcfd3w8p0&board=a",
-        "verbatim_quote": "東址 8C、8D神經外科及 15B 神經內科病房，並逐步擴大辦理\n*排除條件：住院非健保身分者、入住健保隔離床位者"
+        "verbatim_quote": "病人每日自付額 900元／天【113.08.12起由本院代為吸收，但須簽署同意書，及完成滿意度調查】，另外政府補助試辦醫院健保點數，由醫院來負責提供三班照護輔佐人力"
       },
       {
-        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/integrated_care_flyer_20260603.pdf",
-        "artifact_sha256": "c647686c0d8c6a3c10bbd5e69b969b991deb6b400f4a1ea3c163e2c0c792e919",
+        "artifact_path": "/Users/pac/codes/hospital-care-guide/data/raw/hospital_fees/ntuh/self_pay_fee_schedule.pdf",
+        "artifact_sha256": "48dc49ae42134dcc224ef033f265476670afbd7d36d481b49e935e2e4fb1e40a",
         "artifact_type": "pdf",
-        "page_number": 1,
+        "page_number": 14,
         "source_url": "https://www.ntuh.gov.tw/ntuh/news/detail?id=nws-ntvrcfd3w8p0&board=a",
-        "verbatim_quote": "照護輔佐人員（護佐）接受護理師指派，協助病人住院期間照護指導及服務，包含：身體清潔與舒適照護、排泄照護、膳食、活動及安全維護等"
+        "verbatim_quote": "628 000Z7033 住院整合照護輔佐服務費(天) 900"
       }
     ],
-    "extracted_at": "2026-12-29T18:58:14.797194+00:00",
+    "extracted_at": "2026-12-29T19:47:03.771154+00:00",
     "extractor_model": "flash",
     "fee_12h_ntd": null,
     "fee_24h_ntd": null,
@@ -43,67 +43,33 @@
     "isolation_or_special_surcharge": null,
     "meal_fee_ntd": null,
     "meal_fee_policy": "unknown",
-    "notes": "本文件為臺大醫院「住院整合照護服務」宣導單（非一對一看護收費標準）。文件未載明具體每日金額（元），僅載明「收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應，請您協助簽署同意書」。實施單位為東址 8C、8D神經外科及 15B 神經內科病房，並逐步擴大辦理；排除條件為住院非健保身分者、入住健保隔離床位者。聯絡電話：02-23123456 洽病房護理站，或轉 264253 整合照護管理師。",
+    "notes": "僅提供衛福部推動、全民健康保險專款補助之「住院整合照護服務」共照方案，無一對一看護（12小時／24小時）收費標準。臺大醫院自費項目收費標準（115.12.01 版，項次 628，醫令碼 000Z7033）明載「住院整合照護輔佐服務費(天)」為每日 900 元；另據 113.08.12 宣導單與 2026-06-03 宣導單，病人每日自付額 900 元／天自 113.08.12 起由臺大醫院代為吸收／支應（須簽署同意書及完成滿意度調查）。實施單位為東址 8C、8D 神經外科及 15B 神經內科病房，並逐步擴大辦理；排除條件為住院非健保身分者、入住健保隔離床位者。",
     "service_model": "shared_integrated"
   },
   "verification": {
     "hospital_id": "ntuh",
-    "verdict": "unverifiable",
+    "verdict": "verified",
     "verifier_model": "inherit",
-    "verified_at": "2026-12-29T18:58:37.474226+00:00",
+    "verified_at": "2026-12-29T19:47:47.991725+00:00",
     "issues": [
       {
-        "field": "fee_24h_ntd",
-        "extracted_value": null,
-        "observed_value": "未載明具體金額（原文：「收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應」）",
-        "severity": "warning",
-        "reason": "原檔未載明任何新臺幣每日金額、健保給付金額、原民眾分擔金額，亦未明寫免費或 0 元。萃取填 null 並無幻覺，但此文件實質上無法用以判斷臺大醫院看護或整合照護之具體價格（fee_12h_ntd 亦為 null 且無一對一看護費率）。"
-      },
-      {
-        "field": "effective_date",
-        "extracted_value": "113.08.12",
-        "observed_value": "原由民眾分擔費用自113.08.12起擬由本院支應（民國113年8月12日，即2024-08-12；原檔無製表/公告日期與截止日）",
-        "severity": "warning",
-        "reason": "日期字串與原檔逐字相符，無抄錯。但該日期在原文中係「擬由本院支應」之預計起算日，非明確核定之全院收費表生效日，且距核對時間（2026-12-29）已逾兩年，無法單憑此宣導單確認現行政策是否延續。"
+        "field": "notes",
+        "extracted_value": "自 113.08.12 起由臺大醫院代為吸收／支應",
+        "observed_value": "20240812 宣導單寫「113.08.12起由本院代為吸收」；20260603 宣導單寫「原由民眾分擔費用自113.08.12起擬由本院支應」",
+        "severity": "info",
+        "reason": "2026-06-03 宣導單用字為「擬由本院支應」（evidence 原文引句正確無誤），屬語氣細微差異，不影響核定事實與金額。"
       },
       {
         "field": "notes",
-        "extracted_value": "本文件為臺大醫院「住院整合照護服務」宣導單（非一對一看護收費標準）。文件未載明具體每日金額（元），僅載明「收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應，請您協助簽署同意書」。實施單位為東址 8C、8D神經外科及 15B 神經內科病房，並逐步擴大辦理；排除條件為住院非健保身分者、入住健保隔離床位者。聯絡電話：02-23123456 洽病房護理站，或轉 264253 整合照護管理師。",
-        "observed_value": "服務費用及時間全文句末另含「，團隊服務後請您協助完成滿意度調查」；圖示流程另載「簽署住院整合照護服務實施計畫同意書」；電話為 02-23123456 洽病房護理站或轉 264253 整合照護管理師",
+        "extracted_value": "2026-06-03 宣導單",
+        "observed_value": "integrated_care_flyer_20260603.pdf 頁面未印製發行日期（僅檔名含 20260603）",
         "severity": "info",
-        "reason": "摘要與原檔事實完全相符，電話與分機號碼、實施病房及排除條件均正確，僅節錄句省略句末之滿意度調查文字（惟 evidence[0].verbatim_quote 已完整保留逐字原文）。"
-      },
-      {
-        "field": "meal_fee_policy",
-        "extracted_value": "unknown",
-        "observed_value": "服務內容載明「協助病人住院期間照護指導及服務，包含：身體清潔與舒適照護、排泄照護、膳食、活動及安全維護等」，未載明伙食費收費政策或金額",
-        "severity": "info",
-        "reason": "原檔所稱「膳食」係護佐協助病人之照護服務項目，並非看護或病人伙食費是否內含於費用之收費政策；萃取維持 meal_fee_policy=unknown 與 meal_fee_ntd=null 屬正確保守處理，無過度推論。"
-      },
-      {
-        "field": "isolation_or_special_surcharge",
-        "extracted_value": null,
-        "observed_value": "*排除條件：住院非健保身分者、入住健保隔離床位者",
-        "severity": "info",
-        "reason": "原檔未載明隔離或特殊加價費率；「入住健保隔離床位者」係不適用整合照護服務之排除條件而非加價規則，萃取維持 null 並於 notes 及 evidence[1] 完整保留排除條件，處理正確。"
-      },
-      {
-        "field": "cny_surcharge.rule_type",
-        "extracted_value": "not_specified",
-        "observed_value": "原檔未提及春節或國定假日加價規則",
-        "severity": "info",
-        "reason": "cny_surcharge 各子欄位（multiplier、flat_add_ntd、days_description、raw_text）皆為 null 且 rule_type 為 not_specified，與原檔相符，無幻覺。"
+        "reason": "宣導單版面內文僅記載實施日 113.08.12，未印製 2026-06-03；檔名日期可能源自公告頁發布日，但不影響生效日（115.12.01 / 2026-12-01）與費用判定。"
       }
     ],
-    "deterministic_warnings": [
-      "missing_fee_amounts: fee_12h_ntd 與 fee_24h_ntd 皆為 null，原檔未載明任何具體金額（元）。",
-      "tentative_wording: 原檔使用「擬由本院支應」，非明確核定或永久免費承諾，且未附原民眾分擔金額或截止日期。",
-      "limited_ward_scope: 僅適用東址 8C、8D 神經外科及 15B 神經內科病房，並排除住院非健保身分者與入住健保隔離床位者。",
-      "roc_date_format_and_age: effective_date 為民國年格式 113.08.12（2024-08-12），原檔無製表或公告日期，且與檔名日期標記 20260603 不同。",
-      "missing_meal_and_cny_rules: 原檔未載明伙食費收費政策（meal_fee_policy=unknown）及春節加價規則（cny_surcharge.rule_type=not_specified）。"
-    ],
+    "deterministic_warnings": [],
     "corrected_fields": {},
-    "summary": "經親自檢視原檔 PDF（共 1 頁，內容清晰）並實算 SHA-256（c647686c0d8c6a3c10bbd5e69b969b991deb6b400f4a1ea3c163e2c0c792e919，與 JSON 完全吻合），確認待核對萃取結果忠實無幻覺、無任何 critical 錯誤：hospital_id（ntuh）、hospital_name（臺大醫院）、service_model（shared_integrated）、effective_date（113.08.12）、notes 內之實施病房／排除條件／電話（02-23123456 轉 264253），以及全部 3 段 evidence.verbatim_quote 皆與原檔 100% 逐字相符；未載明之費用、伙食費政策與春節加價均誠實留空或標記 unknown／not_specified，亦未誤將隔離床位排除條件當作隔離加價。惟因原檔為東址 8C、8D、15B 試辦病房宣導單，未載明任何具體金額（元）、原本分擔費用、期限、伙食費政策或春節加價規則，且係「擬由本院支應」之預計性表述，實質上無法據以判斷實際收費價格，故保守判定為 unverifiable（無需修正萃取欄位，corrected_fields 為空）。"
+    "summary": "三份原始 PDF（SHA-256 皆相符）經逐頁核對：臺大醫院自費項目收費標準（115.12.01 版，即 2026-12-01）第 14 頁項次 628（醫令碼 000Z7033）明載「住院整合照護輔佐服務費(天)」900 元；113.08.12 宣導單載明每日自付額 900 元／天自 113.08.12 起由院方代為吸收（須簽署同意書及完成滿意度調查）；20260603 宣導單亦一致記載共照服務模式、東址 8C/8D/15B 實施單位與非健保身分／健保隔離床位排除條件。所有 verbatim_quote 逐字吻合，無一對一 12h/24h 費用誤填、無春節加價或伙食費幻覺。僅記錄兩項 info 級用字／日期來源備註，整體判定 verified。"
   },
   "tokens": {
     "discover": {
@@ -113,16 +79,16 @@
       "total_tokens": 0
     },
     "extract": {
-      "input_tokens": 42954,
-      "output_tokens": 3612,
-      "cache_read_tokens": 104994,
-      "total_tokens": 151560
+      "input_tokens": 55630,
+      "output_tokens": 6192,
+      "cache_read_tokens": 208973,
+      "total_tokens": 270795
     },
     "verify": {
-      "input_tokens": 12150,
-      "output_tokens": 12285,
-      "cache_read_tokens": 138358,
-      "total_tokens": 162793
+      "input_tokens": 46607,
+      "output_tokens": 3631,
+      "cache_read_tokens": 77657,
+      "total_tokens": 127895
     }
   }
 }

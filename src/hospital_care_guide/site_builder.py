@@ -65,6 +65,7 @@ def _parse_track_b_report(
         "top_vendors": [],
         "cross_track_highlights": [
             {
+                "hospital_id": "vghtpe",
                 "hospital_name": "臺北榮民總醫院",
                 "source_label": "115.02.01 官方照服員申請辦法 PDF",
                 "vendors": [
@@ -80,6 +81,23 @@ def _parse_track_b_report(
                     },
                 ],
             }
+        ],
+        "manual_review_candidates": [
+            {
+                "group": "忻安企業社",
+                "status": "已自動合併（待人工覆核）",
+                "detail": "橫跨兩組統一編號（00626079、85493271），以正規化名稱分數 0.95 合併；實務需確認屬歇業重設或同名不同業主。",
+            },
+            {
+                "group": "惟心有限公司 / 有限責任新北市惟心照護服務勞動合作社",
+                "status": "保守未合併（待人工覆核）",
+                "detail": "兩者皆剝出相同詞幹「惟心」，但合作社欠缺公開代表人資料且詞幹僅 2 字，系統拒絕自動合併以避免誤併。",
+            },
+            {
+                "group": "日寶事業有限公司 / 社團法人日寶長期照護社會福利事業協會",
+                "status": "跨組織型態並列（待人工覆核）",
+                "detail": "相同品牌同時以營利公司（28105167）與社團法人協會（82538084）出現於看護相關標案。",
+            },
         ],
     }
 
@@ -241,6 +259,15 @@ def build_site_payload(
     )
 
     track_b = _parse_track_b_report(report_path, companies_path)
+    cross_by_hospital: dict[str, list[dict[str, str]]] = {}
+    for highlight in track_b.get("cross_track_highlights", []):
+        h_id = highlight.get("hospital_id")
+        if h_id:
+            cross_by_hospital[h_id] = highlight.get("vendors", [])
+
+    for hospital in hospitals:
+        hospital["cross_track_vendors"] = cross_by_hospital.get(hospital["hospital_id"], [])
+
     covered = sum(1 for h in hospitals if h["status"] == "covered")
     verified = sum(1 for h in hospitals if h["verdict"] == "verified")
 

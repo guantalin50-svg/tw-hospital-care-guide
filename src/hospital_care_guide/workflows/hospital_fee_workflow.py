@@ -182,7 +182,7 @@ async def process_hospital(target: dict) -> dict:
             discover_tokens = tokens_used(discover_agent)
             log(f"[{hid}] discover found={disc['found']} url={disc['source_url']}")
 
-        if not disc["found"] or not disc["artifact_path"]:
+        if not disc["found"] or (not disc.get("artifact_path") and not disc.get("artifacts")):
             bundle = {
                 "extraction": {
                     "hospital_id": hid,
@@ -220,12 +220,25 @@ async def process_hospital(target: dict) -> dict:
             }
             return reconcile_and_save(hid, bundle)
 
+        # 支援單檔與多檔交叉佐證清單（例如臺大同時附上整合照護傳單與官方自費價目表）。
+        artifacts = disc.get("artifacts") or [
+            {
+                "artifact_path": disc["artifact_path"],
+                "artifact_type": disc["artifact_type"],
+                "source_url": disc["source_url"],
+                "artifact_sha256": disc["artifact_sha256"],
+            }
+        ]
+        artifacts_block = "\n".join(
+            f"- 檔案 {idx + 1}：`{a['artifact_path']}`（類型：`{a['artifact_type']}`，來源：`{a['source_url']}`，SHA-256：`{a['artifact_sha256']}`"
+            + (f"，提示：{a['hint']}" if a.get("hint") else "")
+            + "）"
+            for idx, a in enumerate(artifacts)
+        )
+
         # Stage 2: 多模態 OCR / 網頁內文結構化萃取
-        extract_prompt = f"""你是台灣醫療費用資料萃取專員。請用 `read_file` 讀取已下載的原始檔案（若為 PDF 或圖片，請用多模態視覺閱讀每一頁表格與備註小字）：
-- 檔案路徑：`{disc["artifact_path"]}`
-- 檔案類型：`{disc["artifact_type"]}`
-- 來源網址：`{disc["source_url"]}`
-- SHA-256：`{disc["artifact_sha256"]}`
+        extract_prompt = f"""你是台灣醫療費用資料萃取專員。請用 `read_file` 讀取下列所有已下載的官方原始檔案（若為 PDF 或圖片，請用多模態視覺閱讀表格與備註小字，可依提示頁碼直接鎖定）：
+{artifacts_block}
 - 醫院：`{name}`（`hospital_id="{hid}"`）
 - `extracted_at`: `"{now_iso}"`
 - `extractor_model`: `"flash"`
@@ -233,7 +246,7 @@ async def process_hospital(target: dict) -> dict:
 嚴格規則：
 1. 若原檔是 1對1 看護收費，抽出 `fee_12h_ntd` 與 `fee_24h_ntd`；若原檔**只有**衛福部「住院整合照護」共照方案，將 `service_model` 設為 `"shared_integrated"` 並把每日金額寫入 `notes`（不要錯填為 24h 一對一價）。
 2. 若未提及某欄位，一律填 `null` / `"unknown"` / `"not_specified"`，嚴禁推測。
-3. 至少附上 1 筆 `evidence`，其 `verbatim_quote` 必須是原檔看得到的逐字內容，並填正確 `source_url`、`artifact_path`、`artifact_sha256`、`artifact_type`。
+3. 至少附上 1 筆 `evidence`（若交叉引用多份檔案，每份引用到的檔案都附一筆），其 `verbatim_quote` 必須是原檔看得到的逐字內容，並填正確 `source_url`、`artifact_path`、`artifact_sha256`、`artifact_type`。
 
 完成後呼叫 `finish` 回傳符合 schema 的 JSON。"""
         extract_agent = agent(extract_prompt, schema=EXTRACT_SCHEMA, role=f"Extract {hid}", model="flash")
@@ -241,10 +254,10 @@ async def process_hospital(target: dict) -> dict:
         log(f"[{hid}] extract 12h={extraction['fee_12h_ntd']} 24h={extraction['fee_24h_ntd']} model={extraction['service_model']}")
 
         # Stage 3: 獨立零歷史上下文驗證 Agent（只看原檔與 Stage 2 JSON）
-        verify_prompt = f"""你是獨立的反幻覺稽核員（沒有參與前面的搜尋與萃取）。請只根據以下原始檔案與萃取 JSON，逐欄位核對每個數字、伙食費政策、春節加價規則、生效日期與服務模式，找出任何幻覺、抄反、單位錯誤或遺漏例外條款：
+        verify_prompt = f"""你是獨立的反幻覺稽核員（沒有參與前面的搜尋與萃取）。請只根據以下官方原始檔案與萃取 JSON，逐欄位核對每個數字、伙食費政策、春節加價規則、生效日期與服務模式，找出任何幻覺、抄反、單位錯誤或遺漏例外條款：
 
-- 原始檔案路徑：`{disc["artifact_path"]}`（類型：`{disc["artifact_type"]}`，請用 `read_file` 親自閱讀原檔）
-- 來源網址：`{disc["source_url"]}`
+{artifacts_block}
+請用 `read_file` 親自閱讀上述引用原檔。
 - 醫院：`{name}`（`hospital_id="{hid}"`）
 - `verifier_model`: `"inherit"`
 - `verified_at`: `"{datetime.now(timezone.utc).isoformat()}"`
