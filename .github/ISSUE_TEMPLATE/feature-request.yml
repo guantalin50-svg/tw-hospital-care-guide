@@ -1,0 +1,24 @@
+# 檔案用途：精簡功能提案 Issue 模板（含資料安全確認）；所在層：GitHub 模板；主要關聯：AGENTS.md、CONTRIBUTING.md。
+name: Feature Request
+description: Propose a connector improvement, verification rule, or guide UI enhancement.
+title: "[Feature] <short summary>"
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem & Minimal Proposal
+      description: What caregiving data or verification problem does this solve, and what is the smallest change needed?
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Data Safety & Scope Check (see AGENTS.md)
+      options:
+        - label: Does not bypass CAPTCHAs, anti-bot gates, Cloudflare challenges, or member-only logins
+          required: true
+        - label: Does not commit raw downloads (`data/raw/`), fabricated values, secrets, or PII
+          required: true
+        - label: Uses documented open APIs, local drop-in loaders, or verifiable official hospital sources
+          required: true

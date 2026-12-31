@@ -1,0 +1,123 @@
+{
+  "extraction": {
+    "cny_surcharge": {
+      "days_description": null,
+      "flat_add_ntd": null,
+      "multiplier": null,
+      "raw_text": null,
+      "rule_type": "not_specified"
+    },
+    "effective_date": "2026-01-01",
+    "evidence": [
+      {
+        "artifact_path": "data/raw/hospital_fees/cgmh_linkou/fee_page.html",
+        "artifact_sha256": "e5190a69a2a07cfe5a1c37237951b80fb4c3083547a5d574ec1e4805ad5c82fc",
+        "artifact_type": "html",
+        "page_number": null,
+        "source_url": "https://www.cgmh.org.tw/tw/News/Info/A/202606020022",
+        "verbatim_quote": "病人每日自付新台幣(下同)1,050元/天，衛生福利部補助750元/天"
+      },
+      {
+        "artifact_path": "data/raw/hospital_fees/cgmh_linkou/fee_page.html",
+        "artifact_sha256": "e5190a69a2a07cfe5a1c37237951b80fb4c3083547a5d574ec1e4805ad5c82fc",
+        "artifact_type": "html",
+        "page_number": null,
+        "source_url": "https://www.cgmh.org.tw/tw/News/Info/A/202606020022",
+        "verbatim_quote": "由本院安排一位照護輔佐人員協助5-10位"
+      },
+      {
+        "artifact_path": "data/raw/hospital_fees/cgmh_linkou/fee_page.html",
+        "artifact_sha256": "e5190a69a2a07cfe5a1c37237951b80fb4c3083547a5d574ec1e4805ad5c82fc",
+        "artifact_type": "html",
+        "page_number": null,
+        "source_url": "https://www.cgmh.org.tw/tw/News/Info/A/202606020022",
+        "verbatim_quote": "三、本院核准試辦病房為10G外科病房、11C內科病房"
+      },
+      {
+        "artifact_path": "data/raw/hospital_fees/cgmh_linkou/fee_page.html",
+        "artifact_sha256": "e5190a69a2a07cfe5a1c37237951b80fb4c3083547a5d574ec1e4805ad5c82fc",
+        "artifact_type": "html",
+        "page_number": null,
+        "source_url": "https://www.cgmh.org.tw/tw/News/Info/A/202606020022",
+        "verbatim_quote": "提供照護未滿24小時即停止服務者，依實際服務時數計算每小時收費75元"
+      }
+    ],
+    "extracted_at": "2026-12-29T18:52:23.256294+00:00",
+    "extractor_model": "flash",
+    "fee_12h_ntd": null,
+    "fee_24h_ntd": null,
+    "hospital_id": "cgmh_linkou",
+    "hospital_name": "林口長庚紀念醫院",
+    "isolation_or_special_surcharge": null,
+    "meal_fee_ntd": null,
+    "meal_fee_policy": "unknown",
+    "notes": "本頁僅公告衛生福利部115年「醫院辦理住院整合照護服務實施計畫」（實施期間：115/01/01至115/12/31；公告日期：2026-06-02，護理部部務室），未提及1對1看護收費。共照方案細節：由醫院安排一位照護輔佐人員協助5-10位病人日常生活照護；核准試辦病房為10G外科病房、11C內科病房。費用分擔：病人每日自付新台幣1,050元/天，衛生福利部補助750元/天（自住院之日起算至出院日之前1日）；出院當日超過中午12時離院者（以辦理出院結帳時間為依據），超過部分依實際服務時數計算每小時收費43元；提供照護未滿24小時即停止服務者，依實際服務時數計算每小時收費75元，並以全日收費金額（1,050元）為上限。諮詢電話：護理部週一至週五08:00-17:00，03-3281200分機2821張督導或2809駱督導。",
+    "service_model": "shared_integrated"
+  },
+  "verification": {
+    "hospital_id": "cgmh_linkou",
+    "verdict": "verified",
+    "verifier_model": "inherit",
+    "verified_at": "2026-12-29T18:55:32.430042+00:00",
+    "issues": [
+      {
+        "field": "notes",
+        "extracted_value": "核准試辦病房為10G外科病房、11C內科病房（notes 未列評估與同意書簽署條件）",
+        "observed_value": "三、本院核准試辦病房為10G外科病房、11C內科病房，病人入院後有日常生活照護需求經評估符合條件，完成「醫院辦理住院整合照護服務知情暨自費同意書」簽署，即由本院分派照護輔佐人員，提供病人住院整合照護服務。",
+        "severity": "warning",
+        "reason": "無錯誤，但 notes 略過試辦病房內「須經評估符合條件」及「完成知情暨自費同意書簽署」兩個前置條件；下游呈現時不宜誤讀為入住 10G/11C 即自動派員。"
+      },
+      {
+        "field": "meal_fee_policy",
+        "extracted_value": "meal_fee_policy=\"unknown\", meal_fee_ntd=null",
+        "observed_value": "如：身體清潔與舒適照護、排泄照護、膳食、活動及安全維護……等。",
+        "severity": "info",
+        "reason": "原檔「膳食」位於「協助病人日常生活照護」例示中，係指協助進食／膳食照護，並非明示含住院伙食費金額或負擔歸屬，故維持 unknown 與 null 正確；可註記以免後續誤解為含餐費。"
+      },
+      {
+        "field": "effective_date",
+        "extracted_value": "effective_date=\"2026-01-01\"",
+        "observed_value": "一、本院通過衛生福利部115年｢醫院辦理住院整合照護服務實施計畫｣，自115/01/01至115/12/31止。（頁面公告日期：2026-06-02，護理部部務室）",
+        "severity": "info",
+        "reason": "民國 115/01/01 正確換算為 2026-01-01，且 notes 已同時記載實施期間與較晚的公告日 2026-06-02；另提醒此計畫期間於 2026-12-31 屆期（距 verified_at 2026-12-29 僅 2 天），需持續追蹤 116 年（2027 年）新公告。"
+      },
+      {
+        "field": "evidence",
+        "extracted_value": "4 則 evidence（涵蓋 1,050/750 元、5-10 位、試辦病房、未滿 24 小時每小時 75 元）",
+        "observed_value": "全部 4 則 verbatim_quote 與 artifact_sha256 皆精確吻合原檔；另含未收入 evidence 之條文（115/01/01至115/12/31止、出院超過中午12時每小時43元、1,050元上限）",
+        "severity": "info",
+        "reason": "現有 4 則引句皆為原檔逐字精確匹配且 SHA256 一致；若欲加強欄位可追溯性，可補收實施期間、43 元/小時逾時條款及 1,050 元上限原文作為引句。"
+      },
+      {
+        "field": "service_model",
+        "extracted_value": "service_model=\"shared_integrated\", fee_12h_ntd=null, fee_24h_ntd=null, cny_surcharge.rule_type=\"not_specified\", isolation_or_special_surcharge=null",
+        "observed_value": "全頁僅為衛福部住院整合照護服務試辦公告（未含一對一自聘看護價格、春節加價或隔離／特殊加價；頁首導覽列「收費標準」為站外/他頁連結）",
+        "severity": "info",
+        "reason": "經掃描全檔 HTML（含 article 外文字與連結），確認無任何一對一看護價、春節加價、隔離加價或 PDF/附件連結；正確區分整合共照方案而未誤填 fee_12h_ntd/fee_24h_ntd。另備註：未滿24小時每小時75元恰好等於(1,050+750)/24，逾時每小時43元接近1,050/24(43.75)，原檔未說明未滿24小時是否另適用補助，notes 照錄原文未自行推論，處理正確。"
+      }
+    ],
+    "deterministic_warnings": [],
+    "corrected_fields": {},
+    "summary": "已完成林口長庚紀念醫院（cgmh_linkou）fee_page.html 獨立逐欄位稽核。檔案 SHA256（e5190a69a2a07cfe5a1c37237951b80fb4c3083547a5d574ec1e4805ad5c82fc）與 4 則 verbatim_quote 皆與原檔逐字完全一致。所有金額與規則（病人自付 1,050 元/天、衛福部補助 750 元/天、出院逾中午 12 時每小時 43 元、未滿 24 小時終止每小時 75 元且以 1,050 元為上限、1 位輔佐員協助 5-10 位、試辦病房 10G 外科與 11C 內科、民國 115/01/01–115/12/31 實施期間、公告日 2026-06-02、護理部聯絡資訊）皆正確無幻覺；服務模式正確標記為 shared_integrated，未將共照價誤填進 1 對 1 欄位，伙食費維持 unknown（原檔「膳食」僅屬日常生活照護協助項目），春節與隔離加價均確認全檔未提及。無 critical 錯誤，判定 verified；僅附 1 項 warning（notes 略過「經評估符合條件」與「簽署知情暨自費同意書」前置條件）及 4 項 info 補充（膳食語意、2026-12-31 屆期追蹤、可擴充引句、未載附件與一對一費率確認）。"
+  },
+  "tokens": {
+    "discover": {
+      "input_tokens": 89682,
+      "output_tokens": 12820,
+      "cache_read_tokens": 874149,
+      "total_tokens": 976651
+    },
+    "extract": {
+      "input_tokens": 62067,
+      "output_tokens": 5990,
+      "cache_read_tokens": 187389,
+      "total_tokens": 255446
+    },
+    "verify": {
+      "input_tokens": 56887,
+      "output_tokens": 11240,
+      "cache_read_tokens": 175625,
+      "total_tokens": 243752
+    }
+  }
+}

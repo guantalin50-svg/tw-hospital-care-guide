@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="台灣醫院住院看護、照服員收費標準與公開採購標案廠商結構彙整，附原始公告逐字證據與獨立驗證狀態。">
+  <title>台灣醫院住院照護公開資料整理</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="eyebrow">公開資料整理・持續擴充中</div>
+      <h1>台灣醫院住院照護公開資料整理</h1>
+      <p class="subtitle">
+        彙整台灣醫學中心與區域醫院公開之看護／照服員收費公告，以及公開採購標案的廠商組織結構。每筆已收錄價格均保留官方來源、SHA-256 雜湊與逐字引句供人工覆核。
+      </p>
+      <div class="disclaimer" role="note">
+        <strong>免責聲明：</strong>本頁面僅彙整公開官方公告與政府開放資料，非醫院官方服務。實際費率、派班規定、春節加價與補助資格，請以各醫院現場最新公告為準。
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" aria-label="資料摘要指標">
+      <article class="kpi-card">
+        <div class="kpi-label">目標醫院收錄進度</div>
+        <div class="kpi-value" id="kpi-coverage">—</div>
+        <div class="kpi-meta">含醫學中心與指標區域醫院</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">已獨立驗證醫院數</div>
+        <div class="kpi-value" id="kpi-verified">—</div>
+        <div class="kpi-meta">零歷史上下文 Agent 對照原檔核對</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">追蹤廠商群組</div>
+        <div class="kpi-value" id="kpi-clusters">—</div>
+        <div class="kpi-meta">區分公司、行號與勞動合作社</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">公開標案決標總額</div>
+        <div class="kpi-value" id="kpi-award-total">—</div>
+        <div class="kpi-meta">已排除流標與未得標投標商</div>
+      </article>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="資料視圖切換">
+      <button type="button" class="tab-btn active" role="tab" id="tab-fees" aria-selected="true" aria-controls="panel-fees">
+        醫院收費標準（Track A）
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-vendors" aria-selected="false" aria-controls="panel-vendors" tabindex="-1">
+        標案廠商結構分析（Track B）
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-method" aria-selected="false" aria-controls="panel-method" tabindex="-1">
+        驗證方法與資料來源
+      </button>
+    </div>
+
+    <section id="panel-fees" class="tab-panel" role="tabpanel" aria-labelledby="tab-fees">
+      <div class="filter-bar">
+        <label class="filter-field filter-grow">
+          <span>搜尋醫院或備註</span>
+          <input type="search" id="hospital-search" placeholder="輸入醫院名稱、縣市或關鍵字…">
+        </label>
+        <label class="filter-field">
+          <span>縣市</span>
+          <select id="county-filter">
+            <option value="all">全部縣市</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>服務模式</span>
+          <select id="model-filter">
+            <option value="all">全部模式</option>
+            <option value="one_on_one_or_both">一對一／混合方案</option>
+            <option value="shared_integrated">住院整合共照</option>
+            <option value="pending">待收錄</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>驗證狀態</span>
+          <select id="verdict-filter">
+            <option value="all">全部狀態</option>
+            <option value="verified">已獨立驗證</option>
+            <option value="unverifiable">無法驗證</option>
+            <option value="needs_correction">待修正</option>
+            <option value="pending">待收錄</option>
+          </select>
+        </label>
+      </div>
+      <div class="result-count" id="hospital-count">載入資料中…</div>
+      <div class="hospital-grid" id="hospital-list"></div>
+    </section>
+
+    <section id="panel-vendors" class="tab-panel" role="tabpanel" aria-labelledby="tab-vendors" hidden>
+      <div class="two-col">
+        <article class="panel-card">
+          <h2>得標廠商組織型態分佈</h2>
+          <p class="muted">許多醫院駐點看護團隊以商業行號或勞動合作社投標，組織結構與一般外勞仲介公司明顯不同。</p>
+          <div id="entity-type-bars" class="bar-list"></div>
+        </article>
+        <article class="panel-card">
+          <h2>勞動部評鑑名冊對齊差異</h2>
+          <p class="muted">未命中評鑑名冊不代表違規，必須先區分「是否屬於外勞仲介評鑑範圍」：</p>
+          <div id="wda-status-list" class="stat-list"></div>
+        </article>
+      </div>
+
+      <article class="panel-card highlight-card" id="cross-track-section">
+        <h2>跨資料集交叉印證亮點</h2>
+        <div id="cross-track-list"></div>
+      </article>
+
+      <article class="panel-card">
+        <div class="table-header-row">
+          <div>
+            <h2>前 15 大公開標案得標廠商</h2>
+            <p class="muted">依公開決標總金額排序，可依名稱、型態或統一編號篩選。</p>
+          </div>
+          <label class="filter-field">
+            <span>篩選廠商</span>
+            <input type="search" id="vendor-search" placeholder="輸入廠商名或統編…">
+          </label>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>廠商名稱</th>
+                <th>組織型態</th>
+                <th>統一編號</th>
+                <th class="num">標案數</th>
+                <th class="num">決標總額 (NT$)</th>
+                <th>評鑑對齊狀態</th>
+              </tr>
+            </thead>
+            <tbody id="vendor-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section id="panel-method" class="tab-panel" role="tabpanel" aria-labelledby="tab-method" hidden>
+      <div class="method-grid">
+        <article class="panel-card">
+          <h2>1. 兩段分離「萃取 → 獨立驗證」（Track A）</h2>
+          <ol class="step-list">
+            <li><strong>搜尋與取件：</strong>只存取公開醫院官方網域之 PDF、圖片或 HTML，不繞過驗證碼或登入牆，並即時計算原始檔 SHA-256 雜湊。</li>
+            <li><strong>結構化萃取：</strong>由多模態模型抽取 12 小時價、24 小時價、伙食費、春節加倍規則、生效日期與服務模式，嚴格區分「一對一自聘」與「住院整合共照」。</li>
+            <li><strong>獨立反幻覺稽核：</strong>派發零實作歷史的驗證 Agent，只對照原檔與 JSON 逐項複核；若公告未載明價格則誠實標記為「無法驗證」。</li>
+            <li><strong>確定性範圍檢核：</strong>以程式檢核合理價格區間、24h 是否大於 12h、春節倍率範圍與證據錨點完整性。</li>
+          </ol>
+        </article>
+        <article class="panel-card">
+          <h2>2. 實體對齊與裁判書兩階段撈針（Track B）</h2>
+          <ol class="step-list">
+            <li><strong>得標廠商精準解析：</strong>從公開採購 API 排除流標與落選廠商，並同時相容「公司、獨資／合夥行號、勞動合作社」三種迥異的登記資料格式。</li>
+            <li><strong>可解釋分群：</strong>採 Union-Find 依序比對統一編號、正規化名稱、同負責人＋同棟建築（無視樓層）、同負責人＋品牌詞幹，對短詞幹採保守防誤併策略。</li>
+            <li><strong>裁判書降噪與引句驗證：</strong>先以確定性規則濾除車禍求償看護費雜訊，再要求模型附上原文逐字引句，最後透過子字串比對阻斷捏造內容。</li>
+            <li><strong>去識別化與隱私檢查：</strong>建置靜態網站時強制移除本機路徑，並掃描攔截個人帳號、Email、程式碼倉庫連結與身分證字號格式。</li>
+          </ol>
+        </article>
+        <article class="panel-card">
+          <h2>公開資料來源</h2>
+          <ul class="source-list">
+            <li>各醫院官方網站公告（住院須知、護理部、收費標準 PDF）</li>
+            <li>政府電子採購公開資訊（透過 g0v / OpenFun 開放 API）</li>
+            <li>經濟部商工登記、地方商業登記與合作社名冊開放資料</li>
+            <li>衛生福利部「住院整合照護服務」公開資訊（本地匯入介面）</li>
+            <li>勞動部與地方政府開放資料評鑑名冊（本地匯入介面）</li>
+            <li>司法院裁判書開放資料（本地串流匯入介面）</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span id="footer-updated">資料更新日期：—</span>
+      <span>・</span>
+      <span>本網站不含追蹤碼與第三方廣告指令碼</span>
+    </div>
+  </footer>
+</body>
+</html>

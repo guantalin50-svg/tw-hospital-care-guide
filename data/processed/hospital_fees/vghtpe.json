@@ -1,0 +1,117 @@
+{
+  "extraction": {
+    "cny_surcharge": {
+      "days_description": "農曆春節初一、初二、初三",
+      "flat_add_ntd": null,
+      "multiplier": 2,
+      "raw_text": "農曆春節初一、初二、初三加收一倍服務費。",
+      "rule_type": "multiplier"
+    },
+    "effective_date": "2026-02-01",
+    "evidence": [
+      {
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://wd.vghtpe.gov.tw/ADM/files/%E8%87%BA%E5%8C%97%E6%A6%AE%E7%B8%BD115%E5%B9%B4%E7%97%85%E6%82%A3%E7%85%A7%E6%9C%8D%E5%93%A1%E7%94%B3%E8%AB%8B%E8%BE%A6%E6%B3%95.pdf",
+        "verbatim_quote": "二、照服員班別為：日班：早上八時至晚上八時，夜班：晚上八時至隔日早上八時。 三、費用：(115.02.01 啟用)"
+      },
+      {
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://wd.vghtpe.gov.tw/ADM/files/%E8%87%BA%E5%8C%97%E6%A6%AE%E7%B8%BD115%E5%B9%B4%E7%97%85%E6%82%A3%E7%85%A7%E6%9C%8D%E5%93%A1%E7%94%B3%E8%AB%8B%E8%BE%A6%E6%B3%95.pdf",
+        "verbatim_quote": "一班 (日班或夜班) 1,800 元 1. 僱請日或結束日不足 6 小時，以 900 元計算。 2. 超過 6 小時以一班 1,800 元收費。"
+      },
+      {
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://wd.vghtpe.gov.tw/ADM/files/%E8%87%BA%E5%8C%97%E6%A6%AE%E7%B8%BD115%E5%B9%B4%E7%97%85%E6%82%A3%E7%85%A7%E6%9C%8D%E5%93%A1%E7%94%B3%E8%AB%8B%E8%BE%A6%E6%B3%95.pdf",
+        "verbatim_quote": "全班 (24 小時班) 3,000 元 1. 超過 12 小時未達 18 小時以 2,250 元收費。 2. 超過 18 小時以 3,000 元收費。 3. 農曆春節初一、初二、初三加收一倍服務費。"
+      },
+      {
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://wd.vghtpe.gov.tw/ADM/files/%E8%87%BA%E5%8C%97%E6%A6%AE%E7%B8%BD115%E5%B9%B4%E7%97%85%E6%82%A3%E7%85%A7%E6%9C%8D%E5%93%A1%E7%94%B3%E8%AB%8B%E8%BE%A6%E6%B3%95.pdf",
+        "verbatim_quote": "共聘(1 對 2) (日班或夜班) 1,000 元/每人每班；共聘(1 對 4) (日班或夜班) 900 元/每人每班；共聘(1 對 5) (日班或夜班) 800 元/每人每班"
+      },
+      {
+        "artifact_path": "data/raw/hospital_fees/vghtpe/fee_notice.pdf",
+        "artifact_sha256": "802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34",
+        "artifact_type": "pdf",
+        "page_number": 2,
+        "source_url": "https://wd.vghtpe.gov.tw/ADM/files/%E8%87%BA%E5%8C%97%E6%A6%AE%E7%B8%BD115%E5%B9%B4%E7%97%85%E6%82%A3%E7%85%A7%E6%9C%8D%E5%93%A1%E7%94%B3%E8%AB%8B%E8%BE%A6%E6%B3%95.pdf",
+        "verbatim_quote": "臺北榮民總醫院思源樓、長青樓、精神樓及神經修復中心病患照護服務員申請辦法 1150201 起"
+      }
+    ],
+    "extracted_at": "2026-12-29T18:52:23.256266+00:00",
+    "extractor_model": "flash",
+    "fee_12h_ntd": 1800,
+    "fee_24h_ntd": 3000,
+    "hospital_id": "vghtpe",
+    "hospital_name": "臺北榮民總醫院",
+    "isolation_or_special_surcharge": null,
+    "meal_fee_ntd": null,
+    "meal_fee_policy": "unknown",
+    "notes": "啟用日為民國 115.02.01（2026-02-01；中正樓版本標註 115.01.30 修訂，思源樓、長青樓、精神樓及神經修復中心版本標註 1150201 起）。班別為日班（08:00–20:00）與夜班（20:00–隔日 08:00）。一對一不足整班計費：一班不足 6 小時 900 元、超過 6 小時 1,800 元；全班超過 12 小時未達 18 小時 2,250 元、超過 18 小時 3,000 元。另有共聘方案（日班或夜班每人每班）：1對2 為 1,000 元（未滿 6 小時 500 元、超過 6 小時未達 12 小時 1,000 元）、1對4 為 900 元（未滿 6 小時 450 元）、1對5 為 800 元（未滿 6 小時 400 元）。每三日結算一次；照服員已到病房但於 2 小時內臨時取消須支付車馬費 300 元。文件未提及照服員餐費與隔離/特殊加價。春節加倍收費（加收一倍服務費）列於全班（24 小時班）備註 3。合約廠商分別為仁光照顧服務勞動社（中正樓）及萬洲通國際企業股份有限公司（思源樓等四棟）。",
+    "service_model": "both"
+  },
+  "verification": {
+    "hospital_id": "vghtpe",
+    "verdict": "verified",
+    "verifier_model": "inherit",
+    "verified_at": "2026-12-29T18:53:59.648230+00:00",
+    "issues": [
+      {
+        "field": "cny_surcharge",
+        "extracted_value": "multiplier=2, rule_type=\"multiplier\", days_description=\"農曆春節初一、初二、初三\", flat_add_ntd=null, raw_text=\"農曆春節初一、初二、初三加收一倍服務費。\"",
+        "observed_value": "第 1、2 頁均僅列於「全班 (24 小時班)」備註第 3 點：「3. 農曆春節初一、初二、初三加收一倍服務費。」（未列於一班 12 小時班或共聘方案備註）",
+        "severity": "warning",
+        "reason": "「加收一倍服務費」換算為總價 multiplier=2（原價加 1 倍）完全正確，且 notes 與 evidence 已誠實揭露其位於全班備註 3。惟結構化欄位未標示適用班別範圍，提醒下游勿逕自推論一定適用於 12 小時班或共聘班別。"
+      },
+      {
+        "field": "notes",
+        "extracted_value": "一對一不足整班計費：一班不足 6 小時 900 元、超過 6 小時 1,800 元；共聘 1對4（未滿 6 小時 450 元）、1對5（未滿 6 小時 400 元）；思源樓等四棟",
+        "observed_value": "第 1 頁「1. 僱請日或結束日不足 6 小時，以 900 元計算。」（第 2 頁寫「聘請日或結束日」）；共聘 1對4、1對5 亦明列「超過 6 小時未達 12 小時以 900/800 元計價」（第 2 頁另註明「日、夜班每床收費新台幣 900/800 元整」）；第 1 頁以 QR code 申請、第 2 頁向護理站或工作坊登記；付費須「直接交給照服員並索取收據」；第 2 頁為三樓一中心（思源樓、長青樓、精神樓及神經修復中心）。",
+        "severity": "info",
+        "reason": "屬精簡摘要造成的微小細節省略，無金額或事實錯誤；另原檔第 1 頁共聘 1 對 5 備註編號誤植為 3、4（原檔排版問題，非萃取錯誤），且原檔對「剛好 6/12/18 小時」邊界未明寫。"
+      },
+      {
+        "field": "evidence[3].verbatim_quote",
+        "extracted_value": "共聘(1 對 2) (日班或夜班) 1,000 元/每人每班；共聘(1 對 4) (日班或夜班) 900 元/每人每班；共聘(1 對 5) (日班或夜班) 800 元/每人每班",
+        "observed_value": "第 1 頁表格分三列呈現，列間無分號，各列內容與金額單位完全相符",
+        "severity": "info",
+        "reason": "此引句以分號串接表格三列資料，非單行逐字複製，但所有文字、比例、金額與單位皆與原檔完全一致，無捏造。"
+      }
+    ],
+    "deterministic_warnings": [],
+    "corrected_fields": {},
+    "summary": "已親自以高解析影像核對 2 頁原始 PDF 並驗證 SHA-256（802f162c6e8c041c1e15f75f09cdd5bc485bab16b6e41f6c52c862c5705d8c34 完全相符）。所有核心欄位均正確無幻覺或抄反：生效日民國 115.02.01 換算為 2026-02-01（第 1 頁 115.01.30 修訂／115.02.01 啟用；第 2 頁 1150201 起）、12 小時一班（日班 08:00–20:00／夜班 20:00–隔日 08:00）1,800 元、24 小時全班 3,000 元、服務模式 both（含一對一與 1:2/1:4/1:5 共聘）、春節初一至初三加收一倍服務費（multiplier=2）、未提及照服員餐費（meal_fee_policy=unknown，僅工作項目提及協助病人飲食）與隔離／特殊加價（null）。notes 中所有不足整班計費、共聘金額、每三日結算、2 小時內臨時取消車馬費 300 元及兩家合約廠商名稱（仁光照顧服務勞動社、萬洲通國際企業股份有限公司）亦均與原檔一致，無 critical 問題，判定 verified。僅列 1 項 warning（春節加倍在原檔僅列於全班備註 3 的適用範圍提醒）與 2 項 info 細節備註。"
+  },
+  "tokens": {
+    "discover": {
+      "input_tokens": 53174,
+      "output_tokens": 5550,
+      "cache_read_tokens": 162762,
+      "total_tokens": 221486
+    },
+    "extract": {
+      "input_tokens": 11925,
+      "output_tokens": 9154,
+      "cache_read_tokens": 140249,
+      "total_tokens": 161328
+    },
+    "verify": {
+      "input_tokens": 50895,
+      "output_tokens": 13254,
+      "cache_read_tokens": 76025,
+      "total_tokens": 140174
+    }
+  }
+}

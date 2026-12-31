@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Sync dependencies
+        run: uv sync --python 3.13 --frozen
+
+      - name: Run unit tests
+        run: uv run pytest -v
+
+      - name: Verify extracted hospital fees
+        run: uv run hcg verify-fees
+
+      - name: Build static site and run privacy leak check
+        run: uv run hcg build-site --output site/dist

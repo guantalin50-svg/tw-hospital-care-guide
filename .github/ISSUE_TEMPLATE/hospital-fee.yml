@@ -1,0 +1,42 @@
+# 檔案用途：醫院收費標準回報與更新 Issue 模板；所在層：GitHub 模板；主要關聯：data/processed/hospital_fees/、CONTRIBUTING.md。
+name: Hospital Fee Update
+description: Submit or correct official inpatient caregiving fee standards for a Taiwan hospital.
+title: "[Fee] <hospital name> (<hospital_id>)"
+labels: ["data", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep hospital fee data accurate and verifiable! Please provide **official hospital sources only** (PDF, image, or public webpage URL) — do not upload copyrighted bundles or personal receipts containing patient PII.
+  - type: input
+    id: hospital
+    attributes:
+      label: Hospital Name & Target ID
+      description: Official hospital name and `hospital_id` from `src/hospital_care_guide/workflows/hospital_targets.json` (if listed).
+      placeholder: "e.g., 臺大醫院 (ntuh)"
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: Official Source URL
+      description: Direct link to the official hospital webpage, PDF, or notice image.
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: fees
+    attributes:
+      label: Observed Fee Details & Verbatim Quote
+      description: Include 12h/24h NTD rates (or integrated shared-care daily rate), meal fee policy, CNY surcharge rules, effective date, and a short verbatim quote from the source.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Verification Check
+      options:
+        - label: This comes from an official public hospital source (no fabricated numbers or guesses)
+          required: true
+        - label: No patient names, IDs, or private receipt PII are included
+          required: true

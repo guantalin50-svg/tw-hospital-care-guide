@@ -1,0 +1,188 @@
+{
+  "awards": [
+    {
+      "job_number": "A114001",
+      "unit_id": "H001",
+      "unit_name": "臺北市立範例醫院",
+      "title": "114年度住院看護勞務委外",
+      "award_date": 20250110,
+      "award_amount": 3200000,
+      "budget_amount": 3500000,
+      "vendor_name": "安康照顧服務有限公司",
+      "vendor_tax_id": "12345678"
+    },
+    {
+      "job_number": "A115002",
+      "unit_id": "H002",
+      "unit_name": "新北市立範例醫院",
+      "title": "115年度病患看護服務採購",
+      "award_date": 20260115,
+      "award_amount": 4100000,
+      "budget_amount": 4200000,
+      "vendor_name": "安康照顧服務有限公司",
+      "vendor_tax_id": "12345678"
+    },
+    {
+      "job_number": "A115003",
+      "unit_id": "H003",
+      "unit_name": "衛生福利部範例醫院",
+      "title": "115年度病房照服員委外",
+      "award_date": 20260201,
+      "award_amount": 2800000,
+      "budget_amount": 3000000,
+      "vendor_name": "有限責任臺北市安康照顧服務勞動合作社",
+      "vendor_tax_id": "23456789"
+    },
+    {
+      "job_number": "A115004",
+      "unit_id": "H004",
+      "unit_name": "桃園市立範例醫院",
+      "title": "115年度重症看護支援",
+      "award_date": 20260220,
+      "award_amount": 1900000,
+      "budget_amount": 2000000,
+      "vendor_name": "永欣照護股份有限公司",
+      "vendor_tax_id": "34567890"
+    },
+    {
+      "job_number": "A115005",
+      "unit_id": "H005",
+      "unit_name": "新竹市立範例醫院",
+      "title": "115年度住院照服駐點",
+      "award_date": 20260305,
+      "award_amount": 1500000,
+      "budget_amount": 1600000,
+      "vendor_name": "永達照護有限公司",
+      "vendor_tax_id": "45678901"
+    },
+    {
+      "job_number": "ETS11615",
+      "unit_id": "A.21.100.4",
+      "unit_name": "衛生福利部東區老人之家",
+      "title": "116年度公費院民重病住院看護勞務委外",
+      "award_date": 20261228,
+      "award_amount": 5225000,
+      "budget_amount": 5225000,
+      "vendor_name": "東岸照護企業社",
+      "vendor_tax_id": "55556666"
+    },
+    {
+      "job_number": "A115006",
+      "unit_id": "H006",
+      "unit_name": "臺中市立範例醫院",
+      "title": "115年度外籍與本國照服媒合",
+      "award_date": 20260401,
+      "award_amount": 2200000,
+      "budget_amount": 2400000,
+      "vendor_name": "宏仁人力仲介股份有限公司",
+      "vendor_tax_id": "67890123"
+    },
+    {
+      "job_number": "A115007",
+      "unit_id": "H007",
+      "unit_name": "高雄市立範例醫院",
+      "title": "115年度住院陪病勞務委外",
+      "award_date": 20260418,
+      "award_amount": 1100000,
+      "budget_amount": 1200000,
+      "vendor_name": "南方照護股份有限公司",
+      "vendor_tax_id": "78901234"
+    }
+  ],
+  "companies": {
+    "12345678": {
+      "tax_id": "12345678",
+      "legal_name": "安康照顧服務有限公司",
+      "entity_type": "company",
+      "status": "核准設立",
+      "representative": "王大明",
+      "directors": ["王大明"],
+      "address": "臺北市中正區忠孝西路一段100號5樓",
+      "capital_ntd": 5000000
+    },
+    "23456789": {
+      "tax_id": "23456789",
+      "legal_name": "有限責任臺北市安康照顧服務勞動合作社",
+      "entity_type": "cooperative",
+      "status": "核准設立",
+      "representative": "王大明",
+      "directors": [],
+      "address": null,
+      "capital_ntd": null
+    },
+    "34567890": {
+      "tax_id": "34567890",
+      "legal_name": "永欣照護股份有限公司",
+      "entity_type": "company",
+      "status": "核准設立",
+      "representative": "林美玲",
+      "directors": ["林美玲"],
+      "address": "花蓮縣花蓮市民政里範例七街12號1樓",
+      "capital_ntd": 3000000
+    },
+    "45678901": {
+      "tax_id": "45678901",
+      "legal_name": "永達照護有限公司",
+      "entity_type": "company",
+      "status": "核准設立",
+      "representative": "林美玲",
+      "directors": ["林美玲"],
+      "address": "花蓮縣花蓮市範例七街12號3樓",
+      "capital_ntd": 1000000
+    },
+    "55556666": {
+      "tax_id": "55556666",
+      "legal_name": "東岸照護企業社",
+      "entity_type": "business",
+      "status": "核准設立",
+      "representative": "陳小華",
+      "directors": [],
+      "address": "花蓮縣花蓮市民政里範例七街12號1樓",
+      "capital_ntd": 200000
+    },
+    "67890123": {
+      "tax_id": "67890123",
+      "legal_name": "宏仁人力仲介股份有限公司",
+      "entity_type": "company",
+      "status": "核准設立",
+      "representative": "張志偉",
+      "directors": ["張志偉"],
+      "address": "臺中市西區台灣大道二段10號8樓",
+      "capital_ntd": 10000000
+    },
+    "78901234": {
+      "tax_id": "78901234",
+      "legal_name": "南方照護股份有限公司",
+      "entity_type": "company",
+      "status": "核准設立",
+      "representative": "黃國華",
+      "directors": ["黃國華"],
+      "address": "高雄市三民區建工路500號2樓",
+      "capital_ntd": 2000000
+    }
+  },
+  "wda_records": [
+    {
+      "license_no": "1234",
+      "agency_name": "宏仁人力仲介股份有限公司",
+      "tax_id": "67890123",
+      "county": "台中市",
+      "grade": "A",
+      "evaluation_year": "114",
+      "status": "營業中"
+    }
+  ],
+  "expected_groups": [
+    ["12345678", "23456789"],
+    ["34567890", "45678901"],
+    ["55556666"],
+    ["67890123"],
+    ["78901234"]
+  ],
+  "expected_wda_status": {
+    "12345678": "licensed_matched_no",
+    "55556666": "unmatched_non_broker",
+    "67890123": "licensed_matched",
+    "78901234": "unmatched_company"
+  }
+}

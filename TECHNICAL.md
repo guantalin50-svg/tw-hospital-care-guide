@@ -45,6 +45,67 @@
 - 最後以 `run_deterministic_fee_checks` 把關合理區間（12h 1,000–3,500、24h 1,800–5,500、伙食費 0–600、24h > 12h 且比值 1.2–2.3、春節倍率 1.2–3.0、證據錨點完整性），若發現重大異常自動將 verdict 升為 `needs_correction`。
 - 遇反爬蟲、登入牆或找不到公開收費表時，誠實記錄 `unverifiable`，絕不捏造價格。
 
-## 2. 實測結果（試跑後補齊）
+## 2. 實測結果（2026-12-30 試跑）
 
-_待 Track B 真實資料執行與 Track A 3 家醫學中心試點完成後回填。_
+### 2.1 Track B：真實政府開放資料與實體對齊
+
+以本地快取之 6 頁 `pcc-api.openfun.app` 查詢結果（`住院看護`、`病患看護`、`照顧服務員`、`病患服務員`）離線彙整並串接 `twcompany.openfun.app`：
+
+- **決標得標紀錄**：**354** 筆（去重後），涵蓋 **82** 組 8 碼統一編號。
+- **商工／行號補齊**：成功補齊 **21** 筆登記資料（`business` **11** 筆、`company` **10** 筆）；醫院、基金會、協會與部分合作社未見於該 API 或未排入前 35 大金額查詢範圍。
+- **實體對齊群組**：**242** 個群組（標案總決標金額合計 **NT$ 2,889,894,398**）：
+  - `company`：**36**（例：慈惠實業有限公司、護康人力資源管理顧問有限公司、萬洲通國際企業股份有限公司）
+  - `business`：**23**（例：泓福企業行、力豪企業社、宏佑企業社、慈心企業社、君安實業、崇恩行）
+  - `cooperative`：**7**（例：有限責任新北市全人長照服務勞動合作社、有限責任臺北市仁光照顧服務勞動合作社等）
+  - `other`：**176**（醫院、財團／社團法人、大學與自然人承攬者）
+- **WDA 評鑑對齊狀態（未載入外部 WDA CSV 時之分類驗證）**：`unmatched_non_broker` **206** 個群組、`unmatched_company` **36** 個群組（註：`unmatched_non_broker` 合併計入 `other` 176、`business` 23 與 `cooperative` 7 等非公司群組，並非依廠商型態統計之得標件數占比，尚不足以據此推論多數標案由哪一型態廠商得標）。
+- **關鍵實體對齊觀察**：
+  - **保守防誤併（衝突統編）**：`忻安企業社` 橫跨兩組真實統編（`00626079`、`85493271`）；為避免單憑同名硬併不同法人／業主，系統已禁止僅依 `normalized_name` 合併衝突統編，改列為待人工覆核候選。
+  - **保守防誤併**：`惟心有限公司`（統編 `66702018`，NT$29.78M）與 `有限責任新北市惟心照護服務勞動合作社`（統編 `91668039`，NT$2.77M）皆剝出相同 `brand_stem="惟心"`，但因合作社無公開代表人資料且詞幹長度僅 2 字，系統保守拒絕自動合併，列為高價值人工複核候選。
+  - **跨組織型態同品牌**：`日寶事業有限公司`（`28105167`）與 `社團法人日寶長期照護社會福利事業協會`（`82538084`）同時出現在看護標案。
+- **實測資料衛生與限流坑點**：
+  - 部分政府機關在個人照服員標案的 `vendor_name` 直接填入自然人身分證字號（本次樣本共 94 筆）；所有公開報表與 Git 提交均嚴格避免收錄或印出個資（含 `pcc_awards.json`、`entity_clusters.json` 與含代表人／董監事／地址之完整 `companies_local.json` 改列 `.gitignore` 僅保留本地，公開版 `companies.json` 移除上述自然人與完整地址欄位）。
+  - `pcc-api.openfun.app` 在連續多查詢高頻連打時會回傳 `HTTP 429 Too Many Requests`，已將 `PccClient` 預設 `min_interval_sec` 由 `0.25s` 調升至 `1.0s`。
+- **裁判書 Stage 1 預篩 CLI 驗證**：以 `data/fixtures/sample_judgments.jsonl`（12 筆）搭配真實 `entity_clusters.json` 實測，送交 LLM 3 筆、濾除雜訊 9 筆（降噪率 **75.0%**）；搭配完整 fixture 廠商群組的 pytest 則達 **5/5 陽性召回率 100%** 且 **5/5 車禍雜訊全數攔截**。
+
+### 2.2 Track A：3 家醫學中心多模態萃取＋獨立反幻覺驗證試點
+
+| 醫院 | 原始檔 | 服務模式 | 12h (NT$) | 24h (NT$) | 春節規則 | 獨立驗證判定 | 確定性警告 | 總 Token (含快取讀取) |
+| :--- | :--- | :--- | ---: | ---: | :--- | :--- | :--- | ---: |
+| 臺北榮民總醫院 (`vghtpe`) | `fee_notice.pdf` (2 頁, 979 KB) | `both` | 1,800 | 3,000 | 初一～初三 ×2.0（註記僅列於 24h 班備註 3） | `verified` | OK | 522,988（快取 379,036） |
+| 林口長庚紀念醫院 (`cgmh_linkou`) | `fee_page.html` (60 KB) | `shared_integrated` | — | — | `not_specified` | `verified` | OK | 1,475,849（快取 1,237,163） |
+| 臺大醫院 (`ntuh`) | `integrated_care_flyer_20260603.pdf` (1 頁, 601 KB)* | `shared_integrated` | — | — | `not_specified` | `unverifiable` | 缺具體金額、`擬由本院支應` 非確切核定、限 8C/8D/15B 病房、日期 113.08.12 | 314,353**（快取 243,352） |
+
+\* 臺大另已下載兩份官方佐證 PDF 至 `data/raw/hospital_fees/ntuh/`（`self_pay_fee_schedule.pdf` 版次 `115.12.01` 第 14 頁項次 628 明載 `000Z7033 住院整合照護輔佐服務費(天) 900`；`integrated_care_flyer_20240812.pdf` 明載 900 元/天由院方吸收）。獨立驗證 Agent 嚴格只看單一送審傳單，故因該傳單未寫數字而誠實判定 `unverifiable`，成功示範零幻覺守門機制。  
+\** `ntuh` 透過 `pre_discovered` 重用已下載原檔，僅計算 Extract + Verify 階段 Token。
+
+- **跨主線意外收穫（有機交叉印證）**：臺北榮總 115.02.01 官方收費辦法 PDF 明載兩家合約廠商——**仁光照顧服務勞動社**（中正樓）與**萬洲通國際企業股份有限公司**（思源樓等四棟），兩者皆獨立出現在 Track B 的 g0v PCC 標案群組中（`有限責任臺北市仁光照顧服務勞動合作社` 4 標；`萬洲通國際企業股份有限公司` 18 標、總金額 **NT$ 150,900,000** 高居第 3 名）。
+- **Token 預算實測建議**：`run_workflow` 的 `total_tokens` 計入 `cache_read_tokens`（實測佔比約 **72%–84%**），單家醫院跑完 Discover + Extract + Verify 約需 **0.5M–1.5M tokens**；擴大至 25 家醫院時建議分批執行（例如每批 5 家）並設定每批 `max_tokens >= 8,000,000`。
+
+### 2.3 自動化驗收測試
+
+- `uv run pytest -v`：**19 passed**（含 TWCompany 三種形狀解析、PCC 排除落選與流標、Union-Find 分群 P/R=1.0 與 WDA 狀態分類、裁判書 Stage 1 召回率／逐字引句防幻覺／F1 工具、Track A 確定性檢核與 verdict 強制升級，以及靜態網站建置與隱私洩漏阻斷測試）。
+- `uv run hcg verify-fees`：3 家醫學中心輸出表格正常，無異常崩潰。
+
+### 2.4 靜態網站與 Cloudflare Pages Direct Upload
+
+- 新增 `uv run hcg build-site --output site/dist`（[site_builder.py](src/hospital_care_guide/site_builder.py)）：
+  - 來源僅取去個資的 `hospital_targets.json`、`data/processed/hospital_fees/*.json`、`entity_resolution_report.md` 與 `companies.json` 筆數，**不讀取**含自然人身分證字號的 `pcc_awards.json` 與 `entity_clusters.json`。
+  - 移除每筆證據錨點中的本機 `artifact_path`，只保留公開 `source_url`、SHA-256、頁碼與逐字引句。
+  - **Fail-closed 隱私閘門**：每次建置強制掃描所有 `.html`/`.css`/`.js`/`.json`/`.txt`/`_headers`，命中 `sunpochin`（不分大小寫）、`/Users/`、`C:\Users\`、`github.com/`、`@gmail.com` 或 ROC 身分證字號樣式即拋出例外中止。
+- 部署策略：採用 **Cloudflare Pages Direct Upload**（專案名 `tw-hospital-care-guide`，以 `--force` 建立真正 Pages 專案以避免 Wrangler v4 導向 `*.workers.dev`），無 GitHub 整合，正式網址為 `https://tw-hospital-care-guide.pages.dev`（搭配 `_headers` CSP、`Referrer-Policy: no-referrer` 與 `robots.txt` `Disallow: /`）。
+- 排除方案：Vercel（Hobby 預設預覽網址會帶 `<username>-projects`）及 Cloudflare Workers `*.workers.dev`（帳號層級子網域容易暴露 Email 前綴）。
+
+### 2.5 第二批擴充實測（2026-12-30）
+
+- **Track A 多檔交叉佐證與新批次（6 家合計 6,344,331 tokens，其中快取讀取 5,218,256 / 82.2%）**：
+  - `hospital_fee_workflow.py` 擴充支援 `pre_discovered.artifacts` 多檔佐證清單；臺大醫院（`ntuh`）同時送審兩份整合照護宣導單與 `self_pay_fee_schedule.pdf`（項次 628，`000Z7033`），驗證結果由 `unverifiable` 提升為 **`verified`**（`shared_integrated`）。
+  - 新增 5 家醫學中心：`skh`（新光，**12h NT$1,700 / 24h NT$2,800**，春節除夕 08:00 至初四 08:00 ×2，`verified`）、`mmh`（馬偕，`shared_integrated`，`verified`，0 issues）、`femh`（亞東，`shared_integrated`，`verified`）、`wanfang`（萬芳，`shared_integrated`，`verified`），以及 `tsgh`（三總，未取得公開收費原檔，誠實判定 `unverifiable`）。
+  - 累積涵蓋 **8 / 25** 家醫院，其中 **7** 家通過獨立驗證。
+- **Track B 商工補齊與實體對齊更新**：
+  - 執行 `uv run hcg enrich-companies --limit 85` 新增查詢 **21** 筆，累積 **42** 筆商工／合作社登記資料（`companies.json`）。
+  - 重跑 `resolve-entities` 後 `cooperative` 群組由 **6 → 7**、`other` 由 **177 → 176**（總群組數維持 241）。
+- **CI 與展示站強化**：
+  - 新增 `.github/workflows/ci.yml`（執行 `uv run pytest -v`、`uv run hcg verify-fees` 與 `uv run hcg build-site --output site/dist` 隱私檢查）。
+  - 靜態網站加入醫院卡片「標案交叉印證」標籤、商工登記補齊筆數與高價值人工複核候選群組區塊。
+- **尚未取得之外部手動／會員下載資料**（依安全規範不繞過驗證碼或登入牆）：勞動部 `data.gov.tw` 私立就服機構評鑑 CSV/JSON、衛福部住院整合照護正式名單與司法院裁判書開放資料月包，待手動下載匯入後即可啟用對應連接器。

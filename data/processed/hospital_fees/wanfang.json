@@ -1,0 +1,78 @@
+{
+  "extraction": {
+    "cny_surcharge": {
+      "days_description": null,
+      "flat_add_ntd": null,
+      "multiplier": null,
+      "raw_text": null,
+      "rule_type": "not_specified"
+    },
+    "effective_date": null,
+    "evidence": [
+      {
+        "artifact_path": "data/raw/hospital_fees/wanfang/fee_page.html",
+        "artifact_sha256": "6c48cee746c88d2f1d391fb9bcf05771757f7d1b67658a642e471fa74e69605b",
+        "artifact_type": "html",
+        "page_number": null,
+        "source_url": "https://www.wanfang.gov.tw/departments/news/post/4d90d740b82e2ae6",
+        "verbatim_quote": "四、收費標準：若您或家屬決定，於住院期間參加選項(5)「醫院辦理住院整合照護服務實施計畫」之服務，因本計畫採健保給付與民眾分擔機制，醫院會向病人/家屬收取照護服務費用如下：(一)醫院依實際服務之住院日數收取(自住院之日起算至出院日之前1日)：每日新臺幣 950 元。(二)出院當日超過中午 12 時離院者，醫院就超過部分，依實際服務時數計算收費：每小時新臺幣 40 元。"
+      }
+    ],
+    "extracted_at": "2026-12-29T19:47:03.772344+00:00",
+    "extractor_model": "flash",
+    "fee_12h_ntd": null,
+    "fee_24h_ntd": null,
+    "hospital_id": "wanfang",
+    "hospital_name": "臺北市立萬芳醫院",
+    "isolation_or_special_surcharge": null,
+    "meal_fee_ntd": null,
+    "meal_fee_policy": "unknown",
+    "notes": "本檔案僅記載衛生福利部「醫院辦理住院整合照護服務實施計畫」（採健保給付與民眾分擔機制，由照護輔佐員提供團隊照護），未載明一對一看護收費價目（僅於知情同意書選項(3)列有「病人特殊狀況，需要一對一照顧服務」）。住院整合照護自費項目收費標準：依實際服務之住院日數收取（自住院之日起算至出院日之前1日），每日新臺幣 950 元；出院當日超過中午 12 時離院者，超過部分依實際服務時數每小時新臺幣 40 元。試辦／計畫病房為 7A/7B/8A/9A/9B/10A/10B/11A；新聞發布日期為 Jul 23, 2025（未明載費用生效日期）。第五項「申請及入住流程」內嵌外部圖片（流程.png）未於本機檔案中下載。諮詢電話：02-29307930轉8608(護理部)、2051(住院櫃檯)。",
+    "service_model": "shared_integrated"
+  },
+  "verification": {
+    "hospital_id": "wanfang",
+    "verdict": "verified",
+    "verifier_model": "inherit",
+    "verified_at": "2026-12-29T19:49:40.993582+00:00",
+    "issues": [
+      {
+        "field": "notes",
+        "extracted_value": null,
+        "observed_value": "◎因住院整合病床位有限，若有意願申請者將優先安排入住，但入住時仍須依當日實際床位狀況調整。",
+        "severity": "info",
+        "reason": "原檔 L45 另載有床位有限與入住調整之紅字提醒，屬次要補充資訊，非費用或例外條款錯誤。"
+      },
+      {
+        "field": "evidence",
+        "extracted_value": "第五項「申請及入住流程」內嵌外部圖片（流程.png）未於本機檔案中下載。",
+        "observed_value": "https://www.wanfang.gov.tw/Files/dept_files/8100/%E6%B5%81%E7%A8%8B.png",
+        "severity": "info",
+        "reason": "本機 HTML 僅含外部圖片連結（L94），未能檢視圖片內是否另有收費或例外說明；萃取結果已於 notes 誠實揭露。"
+      }
+    ],
+    "deterministic_warnings": [],
+    "corrected_fields": {},
+    "summary": "已核對臺北市立萬芳醫院原始 HTML（SHA-256 相符：6c48cee746c88d2f1d391fb9bcf05771757f7d1b67658a642e471fa74e69605b）。該頁面僅記載衛生福利部「醫院辦理住院整合照護服務實施計畫」（健保給付與民眾分擔、團隊照護），無一對一看護價目表。萃取結果正確將 service_model 標記為 shared_integrated，未誤將整合共照每日 950 元填入 fee_24h_ntd，verbatim_quote 與原文（L87-L92）逐字相符（每日新臺幣 950 元、出院當日逾中午 12 時每小時新臺幣 40 元）。伙食費政策、春節加價、隔離/特殊加價與生效日期在原檔皆無記載，標記為 unknown/not_specified/null 皆正確；病房（7A/7B/8A/9A/9B/10A/10B/11A）、發布日期（Jul 23, 2025）、諮詢電話與外部流程圖未下載等 notes 內容亦全數與原檔相符。無重大或警告級問題，判定為 verified。"
+  },
+  "tokens": {
+    "discover": {
+      "input_tokens": 82601,
+      "output_tokens": 10371,
+      "cache_read_tokens": 684360,
+      "total_tokens": 777332
+    },
+    "extract": {
+      "input_tokens": 75750,
+      "output_tokens": 4960,
+      "cache_read_tokens": 197908,
+      "total_tokens": 278618
+    },
+    "verify": {
+      "input_tokens": 17134,
+      "output_tokens": 3424,
+      "cache_read_tokens": 173552,
+      "total_tokens": 194110
+    }
+  }
+}

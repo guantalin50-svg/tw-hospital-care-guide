@@ -1,0 +1,63 @@
+{
+  "extraction": {
+    "cny_surcharge": {
+      "days_description": null,
+      "flat_add_ntd": null,
+      "multiplier": null,
+      "raw_text": null,
+      "rule_type": "not_specified"
+    },
+    "effective_date": null,
+    "evidence": [
+      {
+        "artifact_path": "data/raw/hospital_fees/mmh/fee_integrated_care.png",
+        "artifact_sha256": "11124dba71d54dbbd737049a2320acc1aef2bf463dd3e5e282ff7bcd3b1d0c24",
+        "artifact_type": "image",
+        "page_number": null,
+        "source_url": "https://www.mmh.org.tw/upload/depimg/252/images/2.png",
+        "verbatim_quote": "馬偕住院整合照護 提供一對多佐助服務 四、收費標準： 依實際服務之日數收取費用，每日部分負擔自付1000元，出院當日超過中午12時離院者，依超過時數計費，每小時42元。 【住院整合照護計劃收費補充說明】(依衛福部公告辦理) 一般住院期間（自開始日起至結束日） 每日新臺幣 1,000 元 如因病情或其他因素中途停止，未滿 1 日 每小時新臺幣 73 元，最高 1,000 元 出院當日超過中午 12 時離院 每小時新臺幣 42 元"
+      }
+    ],
+    "extracted_at": "2026-12-29T19:47:03.772049+00:00",
+    "extractor_model": "flash",
+    "fee_12h_ntd": null,
+    "fee_24h_ntd": null,
+    "hospital_id": "mmh",
+    "hospital_name": "馬偕紀念醫院",
+    "isolation_or_special_surcharge": null,
+    "meal_fee_ntd": null,
+    "meal_fee_policy": "unknown",
+    "notes": "馬偕住院整合照護（一對多佐助服務，依衛福部公告辦理）：一般住院期間每日部分負擔自付新臺幣 1,000 元（以「日」計算，第一天不論何時加入皆算一天；當天取消服務仍收取一天費用）。如因病情或其他因素中途停止未滿 1 日（自第2天0點起取消服務），依實際使用時數計算每小時新臺幣 73 元，最高 1,000 元為上限。出院當日 12 點前不收費；超過中午 12 時離院者，依超過實際使用時數計算每小時新臺幣 42 元。洽詢：護理站或佐助管理中心（台北馬偕 2543-3535 分機 2990），官方 LINE 帳號 @580zopad。",
+    "service_model": "shared_integrated"
+  },
+  "verification": {
+    "hospital_id": "mmh",
+    "verdict": "verified",
+    "verifier_model": "inherit",
+    "verified_at": "2026-12-29T19:50:05.502061+00:00",
+    "issues": [],
+    "deterministic_warnings": [],
+    "corrected_fields": {},
+    "summary": "已親自檢視原圖 fee_integrated_care.png（馬偕紀念醫院「馬偕住院整合照護 提供一對多佐助服務」公告），所有金額、計費規則、例外條款、洽詢電話與 LINE 帳號皆與萃取 JSON 及引句完全相符：一般住院期間每日部分負擔自付 1,000 元（以日計，第一天不論何時加入皆算一天，當天取消仍收一天）；第 2 天 0 點起中途停止未滿 1 日者每小時 73 元、上限 1,000 元；出院當日 12 點前不收費，超過中午 12 時離院者每小時 42 元；service_model 正確標記為 shared_integrated 且未誤填一對一 12h/24h 費用。原檔未載明伙食費、春節加價、隔離/特殊加價與生效日期，萃取皆正確標記為 null / unknown / not_specified。"
+  },
+  "tokens": {
+    "discover": {
+      "input_tokens": 95415,
+      "output_tokens": 18103,
+      "cache_read_tokens": 986127,
+      "total_tokens": 1099645
+    },
+    "extract": {
+      "input_tokens": 38403,
+      "output_tokens": 2747,
+      "cache_read_tokens": 33007,
+      "total_tokens": 74157
+    },
+    "verify": {
+      "input_tokens": 37541,
+      "output_tokens": 2310,
+      "cache_read_tokens": 33393,
+      "total_tokens": 73244
+    }
+  }
+}

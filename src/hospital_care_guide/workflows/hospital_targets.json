@@ -1,0 +1,227 @@
+[
+  {
+    "hospital_id": "ntuh",
+    "name": "臺大醫院",
+    "level": "醫學中心",
+    "county": "台北市",
+    "official_domain": "ntuh.gov.tw",
+    "search_keywords": ["住院看護", "照顧服務員", "病患服務員", "收費標準"],
+    "notes": "優先搜尋護理部與住院須知頁面"
+  },
+  {
+    "hospital_id": "vghtpe",
+    "name": "臺北榮民總醫院",
+    "level": "醫學中心",
+    "county": "台北市",
+    "official_domain": "vghtpe.gov.tw",
+    "search_keywords": ["看護", "照顧服務員", "照服員", "收費標準"],
+    "notes": "護理部與便民服務區常見公告 PDF"
+  },
+  {
+    "hospital_id": "tsgh",
+    "name": "三軍總醫院",
+    "level": "醫學中心",
+    "county": "台北市",
+    "official_domain": "tsgh.ndmctsgh.edu.tw",
+    "search_keywords": ["住院看護", "照服員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "cgmh_linkou",
+    "name": "林口長庚紀念醫院",
+    "level": "醫學中心",
+    "county": "桃園市",
+    "official_domain": "cgmh.org.tw",
+    "search_keywords": ["看護", "照顧服務員", "病房", "收費標準"],
+    "notes": "長庚體系共用網域，注意確認林口院區適用範圍"
+  },
+  {
+    "hospital_id": "mmh",
+    "name": "馬偕紀念醫院",
+    "level": "醫學中心",
+    "county": "台北市",
+    "official_domain": "mmh.org.tw",
+    "search_keywords": ["住院看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "femh",
+    "name": "亞東紀念醫院",
+    "level": "醫學中心",
+    "county": "新北市",
+    "official_domain": "femh.org.tw",
+    "search_keywords": ["照顧服務員", "看護", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "wanfang",
+    "name": "臺北市立萬芳醫院",
+    "level": "醫學中心",
+    "county": "台北市",
+    "official_domain": "wanfang.gov.tw",
+    "search_keywords": ["照顧服務員", "住院看護", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "skh",
+    "name": "新光吳火獅紀念醫院",
+    "level": "醫學中心",
+    "county": "台北市",
+    "official_domain": "skh.org.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "cgh",
+    "name": "國泰綜合醫院",
+    "level": "醫學中心",
+    "county": "台北市",
+    "official_domain": "cgh.org.tw",
+    "search_keywords": ["看護", "照服員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "tmuh",
+    "name": "臺北醫學大學附設醫院",
+    "level": "醫學中心",
+    "county": "台北市",
+    "official_domain": "tmuh.org.tw",
+    "search_keywords": ["照顧服務員", "看護", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "shh",
+    "name": "衛生福利部雙和醫院",
+    "level": "醫學中心",
+    "county": "新北市",
+    "official_domain": "shh.org.tw",
+    "search_keywords": ["照顧服務員", "住院看護", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "vghtc",
+    "name": "臺中榮民總醫院",
+    "level": "醫學中心",
+    "county": "台中市",
+    "official_domain": "vghtc.gov.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "cmuh",
+    "name": "中國醫藥大學附設醫院",
+    "level": "醫學中心",
+    "county": "台中市",
+    "official_domain": "cmuh.cmu.edu.tw",
+    "search_keywords": ["看護", "照服員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "csh",
+    "name": "中山醫學大學附設醫院",
+    "level": "醫學中心",
+    "county": "台中市",
+    "official_domain": "csh.org.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "cch",
+    "name": "彰化基督教醫院",
+    "level": "醫學中心",
+    "county": "彰化縣",
+    "official_domain": "cch.org.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "nckuh",
+    "name": "成功大學醫學院附設醫院",
+    "level": "醫學中心",
+    "county": "台南市",
+    "official_domain": "hosp.ncku.edu.tw",
+    "search_keywords": ["看護", "照服員", "病患服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "chimei",
+    "name": "奇美醫院",
+    "level": "醫學中心",
+    "county": "台南市",
+    "official_domain": "chimei.org.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "kmuh",
+    "name": "高雄醫學大學附設中和紀念醫院",
+    "level": "醫學中心",
+    "county": "高雄市",
+    "official_domain": "kmuh.org.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "vghks",
+    "name": "高雄榮民總醫院",
+    "level": "醫學中心",
+    "county": "高雄市",
+    "official_domain": "vghks.gov.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "cgmh_kaohsiung",
+    "name": "高雄長庚紀念醫院",
+    "level": "醫學中心",
+    "county": "高雄市",
+    "official_domain": "cgmh.org.tw",
+    "search_keywords": ["高雄", "看護", "照顧服務員", "收費標準"],
+    "notes": "注意區分高雄院區與林口院區公告"
+  },
+  {
+    "hospital_id": "tzuchi_hualien",
+    "name": "花蓮慈濟醫院",
+    "level": "醫學中心",
+    "county": "花蓮縣",
+    "official_domain": "hlm.tzuchi.com.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "chgh",
+    "name": "振興醫院",
+    "level": "區域醫院",
+    "county": "台北市",
+    "official_domain": "chgh.org.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "tahsda",
+    "name": "臺安醫院",
+    "level": "區域醫院",
+    "county": "台北市",
+    "official_domain": "tahsda.org.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "tph",
+    "name": "衛生福利部臺北醫院",
+    "level": "區域醫院",
+    "county": "新北市",
+    "official_domain": "tph.mohw.gov.tw",
+    "search_keywords": ["看護", "照顧服務員", "住院整合照護", "收費標準"],
+    "notes": null
+  },
+  {
+    "hospital_id": "edah",
+    "name": "義大醫院",
+    "level": "區域醫院",
+    "county": "高雄市",
+    "official_domain": "edah.org.tw",
+    "search_keywords": ["看護", "照顧服務員", "收費標準"],
+    "notes": null
+  }
+]

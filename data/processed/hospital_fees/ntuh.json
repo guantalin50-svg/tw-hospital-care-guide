@@ -1,0 +1,94 @@
+{
+  "extraction": {
+    "cny_surcharge": {
+      "days_description": null,
+      "flat_add_ntd": null,
+      "multiplier": null,
+      "raw_text": null,
+      "rule_type": "not_specified"
+    },
+    "effective_date": "2026-12-01",
+    "evidence": [
+      {
+        "artifact_path": "data/raw/hospital_fees/ntuh/integrated_care_flyer_20260603.pdf",
+        "artifact_sha256": "c647686c0d8c6a3c10bbd5e69b969b991deb6b400f4a1ea3c163e2c0c792e919",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://www.ntuh.gov.tw/ntuh/news/detail?id=nws-ntvrcfd3w8p0&board=a",
+        "verbatim_quote": "收費採健保給付與民眾分擔，為減輕民眾就醫負擔，原由民眾分擔費用自113.08.12起擬由本院支應，請您協助簽署同意書，團隊服務後請您協助完成滿意度調查"
+      },
+      {
+        "artifact_path": "data/raw/hospital_fees/ntuh/integrated_care_flyer_20240812.pdf",
+        "artifact_sha256": "deb47f07d8525a23c6c53115825a15cff402863f9c8b317b7fe5a3075974e55b",
+        "artifact_type": "pdf",
+        "page_number": 1,
+        "source_url": "https://www.ntuh.gov.tw/ntuh/news/detail?id=nws-ntvrcfd3w8p0&board=a",
+        "verbatim_quote": "病人每日自付額 900元／天【113.08.12起由本院代為吸收，但須簽署同意書，及完成滿意度調查】，另外政府補助試辦醫院健保點數，由醫院來負責提供三班照護輔佐人力"
+      },
+      {
+        "artifact_path": "data/raw/hospital_fees/ntuh/self_pay_fee_schedule.pdf",
+        "artifact_sha256": "48dc49ae42134dcc224ef033f265476670afbd7d36d481b49e935e2e4fb1e40a",
+        "artifact_type": "pdf",
+        "page_number": 14,
+        "source_url": "https://www.ntuh.gov.tw/ntuh/news/detail?id=nws-ntvrcfd3w8p0&board=a",
+        "verbatim_quote": "628 000Z7033 住院整合照護輔佐服務費(天) 900"
+      }
+    ],
+    "extracted_at": "2026-12-29T19:47:03.771154+00:00",
+    "extractor_model": "flash",
+    "fee_12h_ntd": null,
+    "fee_24h_ntd": null,
+    "hospital_id": "ntuh",
+    "hospital_name": "臺大醫院",
+    "isolation_or_special_surcharge": null,
+    "meal_fee_ntd": null,
+    "meal_fee_policy": "unknown",
+    "notes": "僅提供衛福部推動、全民健康保險專款補助之「住院整合照護服務」共照方案，無一對一看護（12小時／24小時）收費標準。臺大醫院自費項目收費標準（115.12.01 版，項次 628，醫令碼 000Z7033）明載「住院整合照護輔佐服務費(天)」為每日 900 元；另據 113.08.12 宣導單與 2026-06-03 宣導單，病人每日自付額 900 元／天自 113.08.12 起由臺大醫院代為吸收／支應（須簽署同意書及完成滿意度調查）。實施單位為東址 8C、8D 神經外科及 15B 神經內科病房，並逐步擴大辦理；排除條件為住院非健保身分者、入住健保隔離床位者。",
+    "service_model": "shared_integrated"
+  },
+  "verification": {
+    "hospital_id": "ntuh",
+    "verdict": "verified",
+    "verifier_model": "inherit",
+    "verified_at": "2026-12-29T19:47:47.991725+00:00",
+    "issues": [
+      {
+        "field": "notes",
+        "extracted_value": "自 113.08.12 起由臺大醫院代為吸收／支應",
+        "observed_value": "20240812 宣導單寫「113.08.12起由本院代為吸收」；20260603 宣導單寫「原由民眾分擔費用自113.08.12起擬由本院支應」",
+        "severity": "info",
+        "reason": "2026-06-03 宣導單用字為「擬由本院支應」（evidence 原文引句正確無誤），屬語氣細微差異，不影響核定事實與金額。"
+      },
+      {
+        "field": "notes",
+        "extracted_value": "2026-06-03 宣導單",
+        "observed_value": "integrated_care_flyer_20260603.pdf 頁面未印製發行日期（僅檔名含 20260603）",
+        "severity": "info",
+        "reason": "宣導單版面內文僅記載實施日 113.08.12，未印製 2026-06-03；檔名日期可能源自公告頁發布日，但不影響生效日（115.12.01 / 2026-12-01）與費用判定。"
+      }
+    ],
+    "deterministic_warnings": [],
+    "corrected_fields": {},
+    "summary": "三份原始 PDF（SHA-256 皆相符）經逐頁核對：臺大醫院自費項目收費標準（115.12.01 版，即 2026-12-01）第 14 頁項次 628（醫令碼 000Z7033）明載「住院整合照護輔佐服務費(天)」900 元；113.08.12 宣導單載明每日自付額 900 元／天自 113.08.12 起由院方代為吸收（須簽署同意書及完成滿意度調查）；20260603 宣導單亦一致記載共照服務模式、東址 8C/8D/15B 實施單位與非健保身分／健保隔離床位排除條件。所有 verbatim_quote 逐字吻合，無一對一 12h/24h 費用誤填、無春節加價或伙食費幻覺。僅記錄兩項 info 級用字／日期來源備註，整體判定 verified。"
+  },
+  "tokens": {
+    "discover": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_tokens": 0,
+      "total_tokens": 0
+    },
+    "extract": {
+      "input_tokens": 55630,
+      "output_tokens": 6192,
+      "cache_read_tokens": 208973,
+      "total_tokens": 270795
+    },
+    "verify": {
+      "input_tokens": 46607,
+      "output_tokens": 3631,
+      "cache_read_tokens": 77657,
+      "total_tokens": 127895
+    }
+  }
+}
