@@ -46,7 +46,7 @@ TRIAGE_SCHEMA = {
                 "required": ["quote", "purpose"],
             },
         },
-        "confidence": {"type": "number"},
+        "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
         "quote_grounding_verified": {"type": "boolean"},
         "grounding_errors": {"type": "array", "items": {"type": "string"}},
     },
@@ -120,19 +120,23 @@ else:
     tmp_path = OUT_PATH.with_suffix(".raw.json")
     tmp_path.write_text(json.dumps(triaged_pairs, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    code = (
-        "import json, sys; from pathlib import Path; "
-        "from hospital_care_guide.schemas.judgments import JudgmentDocument, JudgmentTriageResult; "
-        "from hospital_care_guide.pipelines.judgment_triage import verify_judgment_triage_result; "
-        "src, dst = Path(sys.argv[1]), Path(sys.argv[2]); "
-        "pairs = json.loads(src.read_text(encoding='utf-8')); "
-        "out = []; "
-        "for p in pairs: "
-        "  doc = JudgmentDocument.model_validate(p['doc']); "
-        "  res = JudgmentTriageResult.model_validate(p['result']); "
-        "  out.append(verify_judgment_triage_result(doc, res).model_dump()); "
-        "dst.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8'); "
-        "print(f'verified={sum(1 for r in out if r[\"quote_grounding_verified\"])}/{len(out)}')"
+    code = "\n".join(
+        [
+            "import json, sys",
+            "from pathlib import Path",
+            "from hospital_care_guide.schemas.judgments import JudgmentDocument, JudgmentTriageResult",
+            "from hospital_care_guide.pipelines.judgment_triage import verify_judgment_triage_result",
+            "src, dst = Path(sys.argv[1]), Path(sys.argv[2])",
+            "pairs = json.loads(src.read_text(encoding='utf-8'))",
+            "out = []",
+            "for p in pairs:",
+            "    doc = JudgmentDocument.model_validate(p['doc'])",
+            "    res = JudgmentTriageResult.model_validate(p['result'])",
+            "    out.append(verify_judgment_triage_result(doc, res).model_dump())",
+            "dst.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8')",
+            "verified = sum(1 for r in out if r['quote_grounding_verified'])",
+            "print(f'verified={verified}/{len(out)}')",
+        ]
     )
     proc = subprocess.run(
         ["uv", "run", "python", "-c", code, str(tmp_path), str(OUT_PATH)],
@@ -141,7 +145,11 @@ else:
         text=True,
         check=False,
     )
+    # 驗證失敗時保留原始暫存檔並立即拋錯中止，避免遺失分類結果或回報假成功。
+    if proc.returncode != 0:
+        detail = proc.stderr.strip() or proc.stdout.strip() or f"exit {proc.returncode}"
+        raise RuntimeError(f"確定性引句落地驗證失敗（已保留 {tmp_path}）：{detail}")
     if tmp_path.exists():
         tmp_path.unlink()
-    log(f"確定性引句落地驗證：{proc.stdout.strip() or proc.stderr.strip()}")
+    log(f"確定性引句落地驗證：{proc.stdout.strip()}")
     print(json.dumps({"processed": len(triaged_pairs), "output": str(OUT_PATH), "tokens_used": tokens_used()}, ensure_ascii=False, indent=2))

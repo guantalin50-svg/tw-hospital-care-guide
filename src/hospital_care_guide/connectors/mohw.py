@@ -29,11 +29,20 @@ def _parse_optional_int(value: Any) -> int | None:
     return int(digits) if digits else None
 
 
+def _first_present(row: dict[str, Any], *keys: str) -> Any:
+    """依優先序取第一個非 None 且非空白字串的值，保留數值 0 不被當成 falsy 略過。"""
+    for key in keys:
+        val = row.get(key)
+        if val is not None and str(val).strip() != "":
+            return val
+    return None
+
+
 def _extract_from_pdf(path: Path) -> list[MohwIntegratedCareRecord]:
     reader = PdfReader(str(path))
     records: list[MohwIntegratedCareRecord] = []
-    # 衛福部 PDF 多為跨頁表格，先依行抽取含醫院關鍵字與金額的紀錄供後續覆核。
-    hospital_re = re.compile(r"([\u4e00-\u9fffA-Za-z0-9()（）]+?(?:醫院|醫學中心|分院))")
+    # 衛福部 PDF 多為跨頁表格，採貪婪尾綴以保留「範例醫院新竹分院」等完整分院名稱。
+    hospital_re = re.compile(r"([\u4e00-\u9fffA-Za-z0-9()（）]+(?:醫院|醫學中心|分院))")
     for page in reader.pages:
         text = page.extract_text() or ""
         for raw_line in text.splitlines():
@@ -44,12 +53,15 @@ def _extract_from_pdf(path: Path) -> list[MohwIntegratedCareRecord]:
             if not match:
                 continue
             level = next((lv for lv in ("醫學中心", "區域醫院", "地區醫院") if lv in line), None)
-            copay_match = re.search(r"(\d{3,4})\s*元", line)
+            # 相容千分位逗號（如 1,500元）且避免從更長數字中段誤截。
+            copay_match = re.search(r"(?<![\d,])(\d{1,3}(?:,\d{3})+|\d{3,4})(?!\d)\s*元", line)
             records.append(
                 MohwIntegratedCareRecord(
                     hospital_name=match.group(1),
                     level=level,
-                    max_daily_copay_ntd=int(copay_match.group(1)) if copay_match else None,
+                    max_daily_copay_ntd=(
+                        int(copay_match.group(1).replace(",", "")) if copay_match else None
+                    ),
                     raw_line=line,
                 )
             )
@@ -91,9 +103,9 @@ def load_mohw_integrated_care(path: Path) -> list[MohwIntegratedCareRecord]:
                 hospital_name=name,
                 level=str(row.get("評鑑層級") or row.get("層級") or row.get("level") or "").strip() or None,
                 county=str(row.get("縣市別") or row.get("縣市") or row.get("county") or "").strip() or None,
-                approved_beds=_parse_optional_int(row.get("核定床數") or row.get("approved_beds")),
+                approved_beds=_parse_optional_int(_first_present(row, "核定床數", "approved_beds")),
                 max_daily_copay_ntd=_parse_optional_int(
-                    row.get("每日最高自負額") or row.get("民眾自負額") or row.get("max_daily_copay_ntd")
+                    _first_present(row, "每日最高自負額", "民眾自負額", "max_daily_copay_ntd")
                 ),
                 contact_phone=str(row.get("聯絡電話") or row.get("contact_phone") or "").strip() or None,
             )

@@ -4,9 +4,9 @@
     "legal_name": "忻安企業社",
     "entity_type": "business",
     "status": null,
-    "representative": "洪藝宸",
+    "representative": null,
     "directors": [],
-    "address": "臺北市文山區興隆路4段187號5樓",
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "2026-01-23",
     "business_items": [
@@ -34,9 +34,9 @@
     "legal_name": "君安實業",
     "entity_type": "business",
     "status": "核准設立",
-    "representative": "陳力瑋",
+    "representative": null,
     "directors": [],
-    "address": "臺南市柳營區東昇里建國路26號1樓",
+    "address": null,
     "capital_ntd": 5000000,
     "established_date": "2010-11-15",
     "business_items": [
@@ -65,12 +65,9 @@
     "legal_name": "家裡蹲創意印刷股份有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "林傳旺",
-    "directors": [
-      "林傳旺",
-      "莊淨蓉"
-    ],
-    "address": "臺中市西屯區大河街8號4樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 50000000,
     "established_date": "2000-12-11",
     "business_items": [
@@ -91,9 +88,9 @@
     "legal_name": "春霖企業社",
     "entity_type": "business",
     "status": "歇業",
-    "representative": "許婉菁",
+    "representative": null,
     "directors": [],
-    "address": "臺北市松山區南京東路5段97號4樓",
+    "address": null,
     "capital_ntd": 2700000,
     "established_date": "2002-04-17",
     "business_items": [
@@ -108,11 +105,9 @@
     "legal_name": "慈惠實業有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "姜綿威",
-    "directors": [
-      "姜綿威"
-    ],
-    "address": "臺南市永康區中華里小東路689之79號",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 29500000,
     "established_date": "1999-03-31",
     "business_items": [
@@ -130,9 +125,9 @@
     "legal_name": "慈恩企業社",
     "entity_type": "business",
     "status": "核准停業",
-    "representative": "傅浩生",
+    "representative": null,
     "directors": [],
-    "address": "臺東縣臺東市南榮里更生路九五五巷十二弄五號一樓",
+    "address": null,
     "capital_ntd": 10000,
     "established_date": "2001-08-17",
     "business_items": [
@@ -146,9 +141,9 @@
     "legal_name": "慈心企業社",
     "entity_type": "business",
     "status": "歇業",
-    "representative": "李文益",
+    "representative": null,
     "directors": [],
-    "address": "臺東縣臺東市卑南里更生北路二０二巷三十五號一樓",
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "2001-09-17",
     "business_items": [
@@ -162,9 +157,9 @@
     "legal_name": "三奇企業社",
     "entity_type": "business",
     "status": "歇業",
-    "representative": "翟乃杉",
+    "representative": null,
     "directors": [],
-    "address": "嘉義市東區短竹里彌陀路２３８巷１號七樓一",
+    "address": null,
     "capital_ntd": 10000000,
     "established_date": "2001-11-23",
     "business_items": [
@@ -180,9 +175,9 @@
     "legal_name": "崇恩行",
     "entity_type": "business",
     "status": "核准設立",
-    "representative": "劉素珠",
+    "representative": null,
     "directors": [],
-    "address": "花蓮縣花蓮市民勤里中美路七一之十號",
+    "address": null,
     "capital_ntd": 6000,
     "established_date": "1996-06-19",
     "business_items": [
@@ -197,11 +192,9 @@
     "legal_name": "天民人力派遣有限公司",
     "entity_type": "company",
     "status": null,
-    "representative": "江迎春",
-    "directors": [
-      "江迎春"
-    ],
-    "address": "新竹縣竹東鎮至善路2號之1四樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 500000,
     "established_date": "2014-10-24",
     "business_items": [
@@ -215,11 +208,9 @@
     "legal_name": "日寶事業有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "陳玫秀",
-    "directors": [
-      "陳玫秀"
-    ],
-    "address": "南投縣草屯鎮虎山路838號1樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 10000000,
     "established_date": "2006-03-06",
     "business_items": [
@@ -278,9 +269,9 @@
     "legal_name": "和護企業管理顧問實業社",
     "entity_type": "business",
     "status": "核准設立",
-    "representative": "陳彥宇",
+    "representative": null,
     "directors": [],
-    "address": "南投縣南投市新興里自強路3巷23號一樓",
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "2014-02-26",
     "business_items": [
@@ -301,11 +292,9 @@
     "legal_name": "天群人力資源有限公司",
     "entity_type": "company",
     "status": null,
-    "representative": "楊邑凡",
-    "directors": [
-      "楊邑凡"
-    ],
-    "address": "臺北市內湖區康樂街162巷6號",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 1000000,
     "established_date": "2015-11-13",
     "business_items": [
@@ -336,12 +325,9 @@
     "legal_name": "家心照服庭院股份有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "施凱瑄",
-    "directors": [
-      "施凱瑄",
-      "吳振中"
-    ],
-    "address": "新北市永和區中正路666巷27號",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 5000000,
     "established_date": "2016-03-11",
     "business_items": [
@@ -371,12 +357,9 @@
     "legal_name": "永昌立股份有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "王宥傑",
-    "directors": [
-      "王宥傑",
-      "王聰智"
-    ],
-    "address": "臺北市信義區松仁路271號5樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 21834680,
     "established_date": "2018-02-23",
     "business_items": [
@@ -478,9 +461,9 @@
     "legal_name": "德康企業社",
     "entity_type": "business",
     "status": "核准設立",
-    "representative": "宋美華",
+    "representative": null,
     "directors": [],
-    "address": "花蓮縣花蓮市國富里富祥街７３號１樓",
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "2005-10-13",
     "business_items": [
@@ -500,9 +483,9 @@
     "legal_name": "力豪企業社",
     "entity_type": "business",
     "status": "核准設立",
-    "representative": "陳于茹",
+    "representative": null,
     "directors": [],
-    "address": "花蓮縣花蓮市民政里中美7街121巷2號1樓",
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "2018-01-24",
     "business_items": [
@@ -531,11 +514,9 @@
     "legal_name": "有吾家行銷有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "許乃文",
-    "directors": [
-      "許乃文"
-    ],
-    "address": "基隆市信義區深溪路36巷60弄24號2樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "2017-07-24",
     "business_items": [
@@ -570,12 +551,9 @@
     "legal_name": "萬洲通國際企業股份有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "王宥傑",
-    "directors": [
-      "王宥傑",
-      "王聰智"
-    ],
-    "address": "臺北市信義區吳興街364巷1號",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 238880000,
     "established_date": "2011-11-28",
     "business_items": [
@@ -677,11 +655,9 @@
     "legal_name": "立信人力資源有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "賴宜玲",
-    "directors": [
-      "賴宜玲"
-    ],
-    "address": "臺北市中正區懷寧街35號6樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 1000000,
     "established_date": "2012-09-04",
     "business_items": [
@@ -697,12 +673,9 @@
     "legal_name": "嘉南傳銷企業有限公司",
     "entity_type": "company",
     "status": null,
-    "representative": "翁榮和",
-    "directors": [
-      "翁榮和",
-      "翁榮燦"
-    ],
-    "address": "嘉義縣義竹鄉六桂村3鄰義竹203號1樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 1020000,
     "established_date": "2012-09-06",
     "business_items": [
@@ -817,11 +790,9 @@
     "legal_name": "宇介有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "黃司宇",
-    "directors": [
-      "黃司宇"
-    ],
-    "address": "高雄市大社區和平路一段99巷89之1號",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "2025-07-28",
     "business_items": [
@@ -860,11 +831,9 @@
     "legal_name": "睿茗勞務顧問有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "劉瑾蓉",
-    "directors": [
-      "劉瑾蓉"
-    ],
-    "address": "臺北市中山區南京東路2段140號6樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 1000000,
     "established_date": "2026-05-08",
     "business_items": [
@@ -883,11 +852,9 @@
     "legal_name": "惟心有限公司",
     "entity_type": "company",
     "status": null,
-    "representative": "吳德忠",
-    "directors": [
-      "吳德忠"
-    ],
-    "address": "新北市新店區文化路23之8號12樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 2000000,
     "established_date": "2017-08-08",
     "business_items": [
@@ -913,9 +880,9 @@
     "legal_name": "和朋企業社",
     "entity_type": "business",
     "status": "歇業",
-    "representative": "陳素惠",
+    "representative": null,
     "directors": [],
-    "address": "雲林縣斗六市鎮北里萬年路一０七巷一六號",
+    "address": null,
     "capital_ntd": 360000,
     "established_date": "1998-07-30",
     "business_items": [
@@ -943,9 +910,9 @@
     "legal_name": "民安企業社",
     "entity_type": "business",
     "status": "歇業／撤銷",
-    "representative": "王美珠",
+    "representative": null,
     "directors": [],
-    "address": "臺東縣臺東市強國里強國街一二五號一樓",
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "1993-08-30",
     "business_items": [
@@ -959,10 +926,8 @@
     "entity_type": "company",
     "status": null,
     "representative": null,
-    "directors": [
-      "徐炳煌"
-    ],
-    "address": "臺中市北區文昌一街17號",
+    "directors": [],
+    "address": null,
     "capital_ntd": 1800000,
     "established_date": "2002-06-21",
     "business_items": [
@@ -981,11 +946,9 @@
     "legal_name": "天賜人力資源顧問有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "蕭璦娜",
-    "directors": [
-      "蕭璦娜"
-    ],
-    "address": "臺北市中山區民權西路20號8樓之3",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 5000000,
     "established_date": "2003-02-11",
     "business_items": [
@@ -1027,11 +990,9 @@
     "legal_name": "明美照服有限公司",
     "entity_type": "company",
     "status": null,
-    "representative": "吳凭蕙",
-    "directors": [
-      "吳凭蕙"
-    ],
-    "address": "臺北市中正區忠孝東路1段150號9樓之1",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 1000000,
     "established_date": "2021-01-26",
     "business_items": [
@@ -1047,9 +1008,9 @@
     "legal_name": "忻安企業社",
     "entity_type": "business",
     "status": null,
-    "representative": "陳淑美",
+    "representative": null,
     "directors": [],
-    "address": "高雄市旗山區延平一路708巷75弄15號1樓",
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "2020-04-10",
     "business_items": [
@@ -1069,9 +1030,9 @@
     "legal_name": "宏佑企業社",
     "entity_type": "business",
     "status": "核准設立",
-    "representative": "蔡寶玉",
+    "representative": null,
     "directors": [],
-    "address": "臺南市官田區二鎮里二鎮87之50號1樓",
+    "address": null,
     "capital_ntd": 100000,
     "established_date": "2021-11-29",
     "business_items": [
@@ -1087,11 +1048,9 @@
     "legal_name": "東南亞人力資源管理顧問有限公司",
     "entity_type": "company",
     "status": null,
-    "representative": "林中一",
-    "directors": [
-      "林中一"
-    ],
-    "address": "臺北市松山區南京東路5段63號6樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 10000000,
     "established_date": "1992-09-08",
     "business_items": [
@@ -1108,9 +1067,9 @@
     "legal_name": "泓福企業行",
     "entity_type": "business",
     "status": null,
-    "representative": "謝凱傑",
+    "representative": null,
     "directors": [],
-    "address": "嘉義縣水上鄉民生村仁愛街１３巷８號1樓",
+    "address": null,
     "capital_ntd": 5000000,
     "established_date": "2022-06-15",
     "business_items": [
@@ -1128,11 +1087,9 @@
     "legal_name": "滺璽國際事業有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "莊斯涵",
-    "directors": [
-      "莊斯涵"
-    ],
-    "address": "臺中市南區和平里忠明南路758號10樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 12000000,
     "established_date": "2023-01-13",
     "business_items": [
@@ -1167,12 +1124,9 @@
     "legal_name": "福樂多事業股份有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "蔡錦墩",
-    "directors": [
-      "蔡錦墩",
-      "蔡俊明"
-    ],
-    "address": "高雄市鼓山區美術東二路85號",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 23000000,
     "established_date": "1994-10-19",
     "business_items": [
@@ -1214,11 +1168,9 @@
     "legal_name": "群鋒企業有限公司",
     "entity_type": "company",
     "status": null,
-    "representative": "張志安",
-    "directors": [
-      "張志安"
-    ],
-    "address": "新北市中和區立德街87號5樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 20000000,
     "established_date": "1995-04-12",
     "business_items": [
@@ -1253,11 +1205,9 @@
     "legal_name": "護康人力資源管理顧問有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "陳濱",
-    "directors": [
-      "陳濱"
-    ],
-    "address": "臺北市內湖區成功路2段426巷30號1樓",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 6000000,
     "established_date": "2022-04-20",
     "business_items": [
@@ -1275,11 +1225,9 @@
     "legal_name": "幸福家企業有限公司",
     "entity_type": "company",
     "status": "核准設立",
-    "representative": "張強禎",
-    "directors": [
-      "張強禎"
-    ],
-    "address": "彰化縣大村鄉福興村學府路19號",
+    "representative": null,
+    "directors": [],
+    "address": null,
     "capital_ntd": 2100000,
     "established_date": "2021-07-16",
     "business_items": [
@@ -1311,9 +1259,9 @@
     "legal_name": "順心實業社",
     "entity_type": "business",
     "status": "核准設立",
-    "representative": "蔡佩儒",
+    "representative": null,
     "directors": [],
-    "address": "新北市三重區車路頭街117巷47號2樓",
+    "address": null,
     "capital_ntd": 500000,
     "established_date": "2021-08-19",
     "business_items": [
@@ -1341,9 +1289,9 @@
     "legal_name": "捷安企業社",
     "entity_type": "business",
     "status": null,
-    "representative": "林美芳",
+    "representative": null,
     "directors": [],
-    "address": "雲林縣斗六市正心里文和路203巷16號1樓",
+    "address": null,
     "capital_ntd": 200000,
     "established_date": "2025-03-31",
     "business_items": [

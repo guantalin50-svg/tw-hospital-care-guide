@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -20,10 +21,12 @@ ASSETS_DIR = Path(__file__).resolve().parent / "site_assets"
 # 採 fail-closed 規則阻斷個人帳號、本機路徑、程式碼倉庫與身分證字號誤入公開頁面。
 FORBIDDEN_LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("username_sunpochin", re.compile(r"sunpochin", re.IGNORECASE)),
-    ("local_home_path", re.compile(r"/Users/|C:\\Users\\")),
+    # 涵蓋 /Users/ 與 Windows 單／雙反斜線（JSON 跳脫後）使用者目錄路徑。
+    ("local_home_path", re.compile(r"(?:/Users/|[A-Za-z]:\\{1,2}Users\\{1,2})")),
     ("github_url", re.compile(r"github\.com/", re.IGNORECASE)),
     ("gmail_address", re.compile(r"[A-Za-z0-9._%+-]+@gmail\.com", re.IGNORECASE)),
-    ("roc_national_id", re.compile(r"\b[A-Z][12]\d{8}\b")),
+    # 改用 ASCII 英數邊界，確保緊鄰中文字（例如「證號A123456789止」）仍會被攔截。
+    ("roc_national_id", re.compile(r"(?<![A-Za-z0-9])[A-Z][12]\d{8}(?![A-Za-z0-9])")),
 )
 
 TEXT_SUFFIXES = {".html", ".css", ".js", ".json", ".txt"}
@@ -85,8 +88,8 @@ def _parse_track_b_report(
         "manual_review_candidates": [
             {
                 "group": "忻安企業社",
-                "status": "已自動合併（待人工覆核）",
-                "detail": "橫跨兩組統一編號（00626079、85493271），以正規化名稱分數 0.95 合併；實務需確認屬歇業重設或同名不同業主。",
+                "status": "未自動合併（待人工覆核）",
+                "detail": "橫跨兩組統一編號（00626079、85493271），系統保守拒絕單憑同名合併衝突統編；實務需確認屬歇業重設或同名不同業主。",
             },
             {
                 "group": "惟心有限公司 / 有限責任新北市惟心照護服務勞動合作社",
@@ -302,6 +305,42 @@ def assert_no_privacy_leaks(output_dir: Path) -> None:
                 )
 
 
+def _validate_output_dir(output_dir: Path, protected_paths: list[Path]) -> Path:
+    """在清理或替換輸出目錄前嚴格把關，避免誤刪工作目錄、上層目錄或輸入資料。"""
+    if output_dir.is_symlink():
+        raise ValueError(f"拒絕使用符號連結作為靜態網站輸出目錄：{output_dir}")
+    target = output_dir.resolve()
+    cwd = Path.cwd().resolve()
+    repo_root = Path(__file__).resolve().parents[2]
+
+    if target == target.parent:
+        raise ValueError(f"拒絕使用檔案系統根目錄作為輸出目錄：{target}")
+    if target == cwd or cwd.is_relative_to(target):
+        raise ValueError(f"拒絕使用工作目錄或其上層目錄作為輸出目錄：{target}")
+    if target == repo_root or repo_root.is_relative_to(target):
+        raise ValueError(f"拒絕使用專案根目錄或其上層目錄作為輸出目錄：{target}")
+
+    for raw_inp in protected_paths:
+        inp = raw_inp.resolve()
+        if target == inp or target.is_relative_to(inp) or inp.is_relative_to(target):
+            raise ValueError(f"輸出目錄不可與輸入路徑重疊：{target} vs {inp}")
+
+    if target.exists():
+        if not target.is_dir():
+            raise ValueError(f"輸出路徑已存在且非目錄：{target}")
+        is_empty = not any(target.iterdir())
+        is_generated = (
+            target.name == "dist"
+            or (target / "data" / "site_data.json").is_file()
+            or ((target / "_headers").is_file() and (target / "index.html").is_file())
+        )
+        if not is_empty and not is_generated:
+            raise ValueError(
+                f"拒絕覆寫非空且未識別為靜態網站產物的目錄：{target}"
+            )
+    return target
+
+
 def build_static_site(
     output_dir: Path = Path("site/dist"),
     targets_path: Path = Path("src/hospital_care_guide/workflows/hospital_targets.json"),
@@ -309,28 +348,48 @@ def build_static_site(
     report_path: Path = Path("data/processed/entity_resolution_report.md"),
     companies_path: Path = Path("data/processed/companies.json"),
 ) -> dict[str, Any]:
-    """建置完整靜態網站輸出並執行 fail-closed 隱私檢查。"""
-    if output_dir.exists():
-        shutil.rmtree(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    for asset_name in ("index.html", "styles.css", "app.js", "_headers", "robots.txt"):
-        src = ASSETS_DIR / asset_name
-        shutil.copy2(src, output_dir / asset_name)
-
-    payload = build_site_payload(
-        targets_path=targets_path,
-        fees_dir=fees_dir,
-        report_path=report_path,
-        companies_path=companies_path,
+    """於暫存目錄建置並完成 fail-closed 隱私掃描，通過後才原子切換至目標目錄。"""
+    target = _validate_output_dir(
+        output_dir,
+        protected_paths=[targets_path, fees_dir, report_path, companies_path, ASSETS_DIR],
     )
-    data_dir = output_dir / "data"
-    data_dir.mkdir(parents=True, exist_ok=True)
-    (data_dir / "site_data.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    stage_dir = Path(tempfile.mkdtemp(prefix=".site_stage_", dir=target.parent))
+    backup_dir: Path | None = None
 
-    # 最後一步強制檢查所有輸出檔案，防止開發過程中誤混入路徑或帳號識別。
-    assert_no_privacy_leaks(output_dir)
-    return payload
+    try:
+        for asset_name in ("index.html", "styles.css", "app.js", "_headers", "robots.txt"):
+            shutil.copy2(ASSETS_DIR / asset_name, stage_dir / asset_name)
+
+        payload = build_site_payload(
+            targets_path=targets_path,
+            fees_dir=fees_dir,
+            report_path=report_path,
+            companies_path=companies_path,
+        )
+        data_dir = stage_dir / "data"
+        data_dir.mkdir(parents=True, exist_ok=True)
+        (data_dir / "site_data.json").write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+        # 必須先通過隱私檢查才發布至目標目錄，確保未通過掃描的產物絕不會落地暴露。
+        assert_no_privacy_leaks(stage_dir)
+
+        if target.exists():
+            backup_dir = target.parent / f".site_backup_{stage_dir.name.removeprefix('.site_stage_')}"
+            target.rename(backup_dir)
+        try:
+            stage_dir.rename(target)
+        except Exception:
+            if backup_dir and backup_dir.exists() and not target.exists():
+                backup_dir.rename(target)
+            raise
+        if backup_dir and backup_dir.exists():
+            shutil.rmtree(backup_dir)
+        return payload
+    except Exception:
+        if stage_dir.exists():
+            shutil.rmtree(stage_dir)
+        raise

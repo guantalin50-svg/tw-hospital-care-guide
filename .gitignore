@@ -11,6 +11,8 @@ data/raw/
 # PCC 個人照服員標案偶含自然人身分證字號於 vendor_name，僅保留本地不進版控。
 data/processed/pcc_awards.json
 data/processed/entity_clusters.json
+# 完整商工登記含自然人代表人與完整地址，公開版改存已去識別化的 companies.json。
+data/processed/companies_local.json
 dist/
 site/dist/
 build/

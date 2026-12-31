@@ -135,11 +135,22 @@
       body.appendChild(el("p", "", "驗證結論：" + h.verification.summary));
     }
 
+    var issues = (h.verification && h.verification.issues) || [];
     var warnings = (h.verification && h.verification.deterministic_warnings) || [];
-    if (warnings.length > 0) {
+    if (issues.length > 0 || warnings.length > 0) {
       var box = el("div", "warning-box");
       box.appendChild(el("strong", "", "驗證與檢核提醒"));
       var ul = document.createElement("ul");
+      issues.forEach(function (issue) {
+        var parts = ["[" + (issue.severity || "info") + "] " + (issue.field || "unknown")];
+        if (issue.observed_value !== null && issue.observed_value !== undefined && issue.observed_value !== "") {
+          parts.push("原文：" + issue.observed_value);
+        }
+        if (issue.reason) {
+          parts.push(issue.reason);
+        }
+        ul.appendChild(el("li", "", parts.join(" — ")));
+      });
       warnings.forEach(function (w) {
         ul.appendChild(el("li", "", w));
       });

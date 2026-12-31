@@ -89,8 +89,9 @@ def reconcile_fee_verification(
         v is not None for v in (extraction.fee_12h_ntd, extraction.fee_24h_ntd, extraction.meal_fee_ntd)
     )
 
+    # 無論是否有數值欄位，缺證據錨點皆不得維持 verified；但保留既有 unverifiable 供探索失敗紀錄。
     verdict = verifier_report.verdict
-    if has_critical_issue or (has_blocking_det and has_any_fee):
+    if has_critical_issue or (has_blocking_det and (has_any_fee or verdict == "verified")):
         verdict = "needs_correction"
 
     return verifier_report.model_copy(

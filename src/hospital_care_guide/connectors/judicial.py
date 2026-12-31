@@ -49,7 +49,8 @@ def iter_judgments(path: Path) -> Iterator[JudgmentDocument]:
                 if info.is_dir() or not info.filename.lower().endswith(".json"):
                     continue
                 with zf.open(info) as fp:
-                    raw = json.loads(fp.read().decode("utf-8", errors="replace"))
+                    # 司法院 ZIP 內 JSON 成員偶含 UTF-8 BOM，使用 utf-8-sig 與單檔路徑一致。
+                    raw = json.loads(fp.read().decode("utf-8-sig", errors="replace"))
                 if isinstance(raw, dict):
                     if doc := _to_judgment(raw):
                         yield doc

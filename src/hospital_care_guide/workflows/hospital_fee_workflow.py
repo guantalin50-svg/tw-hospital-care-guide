@@ -5,7 +5,9 @@
 """
 
 import json
+import os
 import subprocess
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -123,30 +125,45 @@ VERIFY_SCHEMA = {
 def reconcile_and_save(hospital_id: str, bundle: dict) -> dict:
     OUT_BASE.mkdir(parents=True, exist_ok=True)
     out_path = OUT_BASE / f"{hospital_id}.json"
-    out_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+    fd, tmp_name = tempfile.mkstemp(dir=OUT_BASE, prefix=f".{hospital_id}.", suffix=".tmp.json")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(bundle, ensure_ascii=False, indent=2))
 
-    # 透過專案內確定性檢核器整併驗證結論，避免重複手寫區間判斷。
-    code = (
-        "import json, sys; from pathlib import Path; "
-        "from hospital_care_guide.schemas.hospital_fees import HospitalFeeExtraction, FeeVerificationReport; "
-        "from hospital_care_guide.pipelines.fee_verifier import reconcile_fee_verification; "
-        "p = Path(sys.argv[1]); b = json.loads(p.read_text(encoding='utf-8')); "
-        "ext = HospitalFeeExtraction.model_validate(b['extraction']); "
-        "ver = FeeVerificationReport.model_validate(b['verification']); "
-        "b['verification'] = reconcile_fee_verification(ext, ver).model_dump(); "
-        "p.write_text(json.dumps(b, ensure_ascii=False, indent=2), encoding='utf-8'); "
-        "print(b['verification']['verdict'])"
-    )
-    proc = subprocess.run(
-        ["uv", "run", "python", "-c", code, str(out_path)],
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if proc.returncode != 0:
-        log(f"[{hospital_id}] deterministic reconcile stderr: {proc.stderr.strip()}")
-    return json.loads(out_path.read_text(encoding="utf-8"))
+        # 透過專案內確定性檢核器於暫存檔整併驗證結論，成功後才原子取代正式結果。
+        code = "\n".join(
+            [
+                "import json, sys",
+                "from pathlib import Path",
+                "from hospital_care_guide.schemas.hospital_fees import HospitalFeeExtraction, FeeVerificationReport",
+                "from hospital_care_guide.pipelines.fee_verifier import reconcile_fee_verification",
+                "p = Path(sys.argv[1])",
+                "b = json.loads(p.read_text(encoding='utf-8'))",
+                "ext = HospitalFeeExtraction.model_validate(b['extraction'])",
+                "ver = FeeVerificationReport.model_validate(b['verification'])",
+                "b['verification'] = reconcile_fee_verification(ext, ver).model_dump()",
+                "p.write_text(json.dumps(b, ensure_ascii=False, indent=2), encoding='utf-8')",
+                "print(b['verification']['verdict'])",
+            ]
+        )
+        proc = subprocess.run(
+            ["uv", "run", "python", "-c", code, str(tmp_path)],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            detail = proc.stderr.strip() or proc.stdout.strip() or f"exit {proc.returncode}"
+            log(f"[{hospital_id}] deterministic reconcile failed: {detail}")
+            raise RuntimeError(f"[{hospital_id}] 確定性驗證整併失敗：{detail}")
+        reconciled = json.loads(tmp_path.read_text(encoding="utf-8"))
+        os.replace(tmp_path, out_path)
+        return reconciled
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 async def process_hospital(target: dict) -> dict:
@@ -326,6 +343,34 @@ async def process_hospital(target: dict) -> dict:
                 "summary": f"工作流執行例外：{exc}",
             },
         }
+        # 重跑失敗時保留既有 verified 結果，另存錯誤中繼檔避免靜態網站遺失舊資料。
+        existing_path = OUT_BASE / f"{hid}.json"
+        if existing_path.is_file():
+            try:
+                existing_bundle = json.loads(existing_path.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError):
+                existing_bundle = None
+            if (
+                isinstance(existing_bundle, dict)
+                and (existing_bundle.get("verification") or {}).get("verdict") == "verified"
+            ):
+                err_dir = OUT_BASE / "_refresh_errors"
+                err_dir.mkdir(parents=True, exist_ok=True)
+                err_path = err_dir / f"{hid}.json"
+                err_path.write_text(
+                    json.dumps(
+                        {
+                            "hospital_id": hid,
+                            "failed_at": now_iso,
+                            "error": str(exc),
+                            "preserved_verified_bundle": True,
+                        },
+                        ensure_ascii=False,
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
+                return existing_bundle
         return reconcile_and_save(hid, bundle)
 
 

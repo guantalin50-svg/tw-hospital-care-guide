@@ -90,16 +90,21 @@ def enrich_companies(
         help="輸入的決標標案 JSON 路徑",
     ),
     output: Path = typer.Option(
-        Path("data/processed/companies.json"),
-        help="輸出的商工／合作社登記 JSON 路徑",
+        Path("data/processed/companies_local.json"),
+        help="輸出的完整本地商工／合作社登記 JSON 路徑（不進版控）",
+    ),
+    public_output: Optional[Path] = typer.Option(
+        None,
+        help="選填：同步輸出已移除代表人／董監事／地址的公開精簡 JSON（預設僅於輸出預設本地路徑時更新 data/processed/companies.json）",
     ),
     limit: int = typer.Option(35, min=1, help="本次最多查詢不重複統編筆數"),
 ) -> None:
     """以 OpenFun 台灣公司資料 API 補齊得標廠商的登記型態、代表人與地址。"""
     awards = _load_awards(awards_file)
+    default_local = Path("data/processed/companies_local.json")
     existing = _load_companies(output)
 
-    # 依總決標金額排序優先查大型得標廠商，避免配額浪費在小額零星案。
+    # 先排除已有快取的統編再套用 limit，避免每次重跑都卡在前幾大既有廠商而漏查新廠商。
     tax_amount: dict[str, int] = {}
     for award in awards:
         if award.vendor_tax_id:
@@ -107,14 +112,14 @@ def enrich_companies(
                 award.award_amount or 0
             )
     ordered_tax_ids = [
-        tid for tid, _ in sorted(tax_amount.items(), key=lambda x: x[1], reverse=True)
+        tid
+        for tid, _ in sorted(tax_amount.items(), key=lambda x: x[1], reverse=True)
+        if tid not in existing
     ][:limit]
 
     fetched = 0
     with TwCompanyClient() as client:
         for tid in ordered_tax_ids:
-            if tid in existing:
-                continue
             record = client.show_by_tax_id(tid)
             if record:
                 existing[tid] = record
@@ -129,6 +134,22 @@ def enrich_companies(
         ),
         encoding="utf-8",
     )
+    target_public = (
+        public_output
+        if public_output is not None
+        else (Path("data/processed/companies.json") if output == default_local else None)
+    )
+    if target_public is not None:
+        # 公開版僅保留機構法人與筆數資訊，移除自然人代表人、董監事與完整登記地址。
+        scrubbed = {
+            k: v.model_copy(update={"representative": None, "directors": [], "address": None}).model_dump()
+            for k, v in sorted(existing.items())
+        }
+        target_public.parent.mkdir(parents=True, exist_ok=True)
+        target_public.write_text(
+            json.dumps(scrubbed, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
     console.print(
         f"[green]新增查詢 {fetched} 筆[/green]，累積 {len(existing)} 筆廠商登記資料 → {output}"
     )
@@ -140,9 +161,9 @@ def resolve_entities_cmd(
         Path("data/processed/pcc_awards.json"),
         help="決標標案 JSON 路徑",
     ),
-    companies_file: Path = typer.Option(
-        Path("data/processed/companies.json"),
-        help="商工／合作社登記 JSON 路徑",
+    companies_file: Optional[Path] = typer.Option(
+        None,
+        help="商工／合作社登記 JSON 路徑（預設優先使用本地 companies_local.json，否則退回 companies.json）",
     ),
     wda_file: Optional[Path] = typer.Option(
         None,
@@ -159,7 +180,13 @@ def resolve_entities_cmd(
 ) -> None:
     """執行跨資料集實體對齊，並產出可解釋分群與報告。"""
     awards = _load_awards(awards_file)
-    companies = _load_companies(companies_file)
+    default_local = Path("data/processed/companies_local.json")
+    resolved_companies_file = (
+        companies_file
+        if companies_file is not None
+        else (default_local if default_local.exists() else Path("data/processed/companies.json"))
+    )
+    companies = _load_companies(resolved_companies_file)
     wda_records = load_wda_agencies(wda_file) if wda_file and wda_file.exists() else []
 
     clusters = resolve_entities(awards, companies, wda_records)
@@ -168,6 +195,7 @@ def resolve_entities_cmd(
         json.dumps([c.model_dump() for c in clusters], ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    output_report.parent.mkdir(parents=True, exist_ok=True)
     output_report.write_text(render_entity_report_markdown(clusters), encoding="utf-8")
 
     multi = sum(1 for c in clusters if len(c.tax_ids) > 1 or len(c.aliases) > 1)

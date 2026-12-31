@@ -86,12 +86,6 @@ def extract_winning_awards_from_record(
         if name.strip() and any("得標廠商" in k for k in keys)
     ]
 
-    valid_ids = [
-        str(cid).strip()
-        for cid in (companies.get("ids") or [])
-        if TAX_ID_RE.match(str(cid).strip())
-    ]
-
     # 以投標廠商N索引建立「索引 → 統編」對照，確保多得標商時不張冠李戴。
     index_to_tax_id: dict[str, str] = {}
     for cid, keys in id_key.items():
@@ -101,6 +95,7 @@ def extract_winning_awards_from_record(
         for idx in _extract_bidder_indices(keys):
             index_to_tax_id[idx] = cid_str
 
+    # 移除無索引配對就硬塞單一統編的退路，避免把落選商統編誤植給得標廠商。
     pairs: list[tuple[str, str | None]] = []
     ambiguous = False
     for name in winning_names:
@@ -110,8 +105,6 @@ def extract_winning_awards_from_record(
         }
         if len(matched_ids) == 1:
             pairs.append((name, next(iter(matched_ids))))
-        elif len(winning_names) == 1 and len(valid_ids) == 1:
-            pairs.append((name, valid_ids[0]))
         else:
             pairs.append((name, None))
             ambiguous = True
@@ -249,10 +242,11 @@ class PccClient:
                         unit_id = str(rec.get("unit_id", "")).strip()
                         job_number = str(rec.get("job_number", "")).strip()
                         if unit_id and job_number:
+                            # 失敗請求仍消耗查詢預算，避免模糊或異常標案反覆打 API。
+                            detail_lookups += 1
                             try:
                                 detail = self.fetch_tender_detail(unit_id, job_number)
                                 awards = extract_winning_awards_from_record(rec, detail)
-                                detail_lookups += 1
                             except httpx.HTTPError:
                                 pass
 

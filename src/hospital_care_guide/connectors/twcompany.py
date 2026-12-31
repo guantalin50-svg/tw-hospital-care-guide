@@ -16,6 +16,14 @@ from hospital_care_guide.schemas.entities import CompanyRecord, EntityType
 TWCOMPANY_BASE_URL = "https://twcompany.openfun.app"
 
 
+def _clean_str(value: Any) -> str | None:
+    """將 JSON null 與純空白統一轉為 None，避免 str(None) 變成 'None' 誤觸實體合併。"""
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
 def _parse_capital(value: Any) -> int | None:
     if value is None or isinstance(value, bool):
         return None
@@ -76,12 +84,12 @@ def parse_twcompany_payload(tax_id: str, payload: dict[str, Any]) -> CompanyReco
             capital = _parse_capital(data.get("資本總額(元)"))
         return CompanyRecord(
             tax_id=tax_id,
-            legal_name=str(data.get("公司名稱", "")).strip(),
+            legal_name=_clean_str(data.get("公司名稱")) or "",
             entity_type="company",
-            status=str(data.get("登記現況", "")).strip() or None,
-            representative=str(data.get("代表人姓名", "")).strip() or None,
+            status=_clean_str(data.get("登記現況")),
+            representative=_clean_str(data.get("代表人姓名")),
             directors=directors,
-            address=str(data.get("公司所在地", "")).strip() or None,
+            address=_clean_str(data.get("公司所在地")),
             capital_ntd=capital,
             established_date=_parse_date_dict(data.get("核准設立日期")),
             business_items=business_items,
@@ -99,12 +107,12 @@ def parse_twcompany_payload(tax_id: str, payload: dict[str, Any]) -> CompanyReco
             business_items = []
         return CompanyRecord(
             tax_id=tax_id,
-            legal_name=str(data.get("商業名稱", "")).strip(),
+            legal_name=_clean_str(data.get("商業名稱")) or "",
             entity_type="business",
-            status=str(data.get("現況", "")).strip() or None,
-            representative=str(data.get("負責人姓名", "")).strip() or None,
+            status=_clean_str(data.get("現況")),
+            representative=_clean_str(data.get("負責人姓名")),
             directors=[],
-            address=str(data.get("地址", "")).strip() or None,
+            address=_clean_str(data.get("地址")),
             capital_ntd=_parse_capital(data.get("資本額(元)")),
             established_date=_parse_date_dict(data.get("核准設立日期")),
             business_items=business_items,

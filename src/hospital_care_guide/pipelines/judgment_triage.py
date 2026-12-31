@@ -46,9 +46,10 @@ CARE_DISPUTE_TERMS: tuple[str, ...] = (
 
 def extract_party_header(full_text: str) -> str:
     """只切「主文」之前（或前 1,500 字）以鎖定原告、被告等訴訟當事人欄位。"""
-    idx = full_text.find("主文")
-    if idx != -1:
-        return full_text[: min(idx, 1500)]
+    # 台灣裁判書常見「主　文」或含空白排版，用正規式比對並以原始索引切片。
+    match = re.search(r"主[\s\u3000]*文", full_text)
+    if match:
+        return full_text[: min(match.start(), 1500)]
     return full_text[:1500]
 
 
@@ -133,6 +134,9 @@ def verify_judgment_triage_result(
     compact_doc = _compact(doc.full_text)
     errors: list[str] = []
 
+    if result.jid != doc.jid:
+        errors.append(f"案件 ID 不符：result.jid={result.jid!r} != doc.jid={doc.jid!r}")
+
     if not result.evidence_quotes:
         errors.append("缺少原文逐字引句（evidence_quotes 為空）")
 
@@ -155,6 +159,7 @@ def verify_judgment_triage_result(
 
     if result.is_care_negligence_or_breach and result.dispute_category in {
         "traffic_accident_fee_claim",
+        "labor_dispute",
         "other_unrelated",
     }:
         errors.append(

@@ -52,7 +52,7 @@ def test_build_static_site_outputs_expected_files_and_sanitized_data(
         for ev in hospital["evidence"]:
             assert "artifact_path" not in ev
 
-    assert loaded["track_b"]["cluster_count"] == 241
+    assert loaded["track_b"]["cluster_count"] == 242
     assert loaded["track_b"]["enriched_registry_count"] >= 42
     assert len(loaded["track_b"]["manual_review_candidates"]) == 3
     assert len(loaded["track_b"]["top_vendors"]) == 15

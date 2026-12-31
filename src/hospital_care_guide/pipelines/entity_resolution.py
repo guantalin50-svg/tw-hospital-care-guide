@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from collections import Counter, defaultdict
@@ -49,7 +50,17 @@ PUNCT_RE = re.compile(r"[\s\-_.,，。、・·/\\()（）\[\]【】「」『』:
 NEIGHBORHOOD_RE = re.compile(
     r"(?<=[區市鄉鎮])[\u4e00-\u9fff]{1,3}(?:里|村)(?!路|街|段)(?:\d+鄰)?|(?<=[區市鄉鎮里村])\d+鄰"
 )
-FLOOR_RE = re.compile(r"(?:地下[一二三四五六七八九十\d]+(?:樓|層|F)|[B\d]+[樓層F](?:之\d+)?(?:[-、之]\d+[樓層F]?)?).*$")
+# 樓層清除須同時涵蓋阿拉伯數字與中文數字（如「三樓」），避免同棟不同層產生不同鍵值。
+FLOOR_RE = re.compile(
+    r"(?:地下[一二三四五六七八九十百\d]+(?:樓|層|F)|(?:B\d+|[一二三四五六七八九十百廿卅\d]+)[樓層F](?:之\d+)?(?:[-、之][一二三四五六七八九十百廿卅\d]+[樓層F]?)?).*$"
+)
+
+# 與 site_builder 一致採 ASCII 邊界，避免緊鄰中文字的身分證字號漏網。
+ROC_NATIONAL_ID_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z][12]\d{8}(?![A-Za-z0-9])")
+
+
+def _redact_personal_ids(text: str) -> str:
+    return ROC_NATIONAL_ID_RE.sub("[REDACTED_ID]", text)
 
 COOP_PREFIX_RE = re.compile(rf"^(?:有限責任|保證責任)(?:{COUNTY_PATTERN})?")
 COUNTY_PREFIX_RE = re.compile(rf"^(?:{COUNTY_PATTERN})")
@@ -67,8 +78,8 @@ SHELL_SUFFIXES: tuple[tuple[str, EntityType], ...] = (
     ("照護服務有限公司", "company"),
     ("居家服務有限公司", "company"),
     ("股份有限公司", "company"),
-    ("有限公司", "company"),
     ("企業有限公司", "company"),
+    ("有限公司", "company"),
     ("照顧服務社", "business"),
     ("人力仲介", "company"),
     ("企業社", "business"),
@@ -260,12 +271,31 @@ def resolve_entities(
     # 排序確保每次執行分群 ID 與主代表名稱具備確定性。
     keys = sorted(nodes.keys())
     uf = _UnionFind(keys)
+    # 追蹤每個 Union-Find 連通分量累積的統編集合，防止缺統編節點橋接兩個不同統編。
+    component_tax_ids: dict[str, set[str]] = {k: set(nodes[k].tax_ids) for k in keys}
     edges: list[EntityMatchEdge] = []
 
-    def try_link(a: str, b: str, method: EntityMatchEdge.__annotations__["method"], score: float, rationale: str) -> None:
-        if uf.find(a) == uf.find(b):
-            return
-        if uf.union(a, b):
+    def try_link(
+        a: str,
+        b: str,
+        method: EntityMatchEdge.__annotations__["method"],
+        score: float,
+        rationale: str,
+        *,
+        forbid_tax_conflict: bool = False,
+    ) -> bool:
+        ra = uf.find(a)
+        rb = uf.find(b)
+        if ra == rb:
+            return False
+        ta = component_tax_ids[ra]
+        tb = component_tax_ids[rb]
+        if forbid_tax_conflict and ta and tb and ta != tb:
+            return False
+        if uf.union(ra, rb):
+            new_root = uf.find(ra)
+            merged_tax = ta | tb
+            component_tax_ids[new_root] = merged_tax
             edges.append(
                 EntityMatchEdge(
                     left_key=a,
@@ -275,6 +305,8 @@ def resolve_entities(
                     rationale=rationale,
                 )
             )
+            return True
+        return False
 
     # 1. 同統編
     tax_index: dict[str, list[str]] = defaultdict(list)
@@ -285,14 +317,47 @@ def resolve_entities(
         for other in group[1:]:
             try_link(group[0], other, "exact_tax_id", 1.0, f"相同統一編號 {tid}")
 
-    # 2. 正規化名稱完全相同（可補接缺統編的標案紀錄）
+    # 2. 正規化名稱／別名完全相同（僅合併缺統編節點與唯一對應目標，禁止單憑同名硬併衝突統編）
     name_index: dict[str, list[str]] = defaultdict(list)
     for k in keys:
-        if nodes[k].norm_name:
-            name_index[nodes[k].norm_name].append(k)
-    for norm_name, group in name_index.items():
-        for other in group[1:]:
-            try_link(group[0], other, "normalized_name", 0.95, f"正規化名稱相同：{norm_name}")
+        indexed_names = {
+            norm
+            for raw in (nodes[k].norm_name, *nodes[k].aliases)
+            if (norm := normalize_tw_name(raw))
+        }
+        for norm in sorted(indexed_names):
+            name_index[norm].append(k)
+
+    for norm_name, group in sorted(name_index.items()):
+        tax_roots: dict[str, str] = {}
+        taxless_keys: list[str] = []
+        for k in group:
+            root = uf.find(k)
+            if component_tax_ids[root]:
+                tax_roots.setdefault(root, k)
+            else:
+                taxless_keys.append(k)
+        # 缺統編的同名節點彼此先合併，避免重複零散標案分裂。
+        for other in taxless_keys[1:]:
+            try_link(
+                taxless_keys[0],
+                other,
+                "normalized_name",
+                0.95,
+                f"正規化名稱相同：{norm_name}",
+                forbid_tax_conflict=True,
+            )
+        # 僅當該名稱唯一對應單一統編群組時，才把缺統編節點掛入該群組。
+        if len(tax_roots) == 1 and taxless_keys:
+            tax_rep = next(iter(tax_roots.values()))
+            try_link(
+                tax_rep,
+                taxless_keys[0],
+                "normalized_name",
+                0.95,
+                f"正規化名稱相同：{norm_name}",
+                forbid_tax_conflict=True,
+            )
 
     # 3-5. 成對檢查同負責人＋同地址、同負責人＋品牌相似、同縣市高度相似
     for i, ka in enumerate(keys):
@@ -405,11 +470,13 @@ def resolve_entities(
         else:
             wda_status = "unmatched_company"
 
-        cluster_id = (
-            f"ent_{sorted(tax_ids)[0]}"
-            if tax_ids
-            else f"ent_{normalize_tw_name(primary_node.display_name)[:16]}"
-        )
+        if tax_ids:
+            cluster_id = f"ent_{sorted(tax_ids)[0]}"
+        else:
+            # 無統編群組改採完整正規化名稱雜湊，避免截斷前 16 字導致不同實體撞號。
+            full_norm = normalize_tw_name(primary_node.display_name)
+            digest = hashlib.sha256(full_norm.encode("utf-8")).hexdigest()[:12]
+            cluster_id = f"ent_name_{digest}"
         clusters.append(
             CanonicalEntityCluster(
                 cluster_id=cluster_id,
@@ -481,12 +548,15 @@ def render_entity_report_markdown(clusters: list[CanonicalEntityCluster]) -> str
         lines.append("_本次樣本未發現需跨統編或跨別名合併之群組。_")
     else:
         for c in multi_clusters:
-            lines.append(f"### {c.canonical_name} (`{c.cluster_id}`)")
+            safe_name = _redact_personal_ids(c.canonical_name)
+            safe_cid = _redact_personal_ids(c.cluster_id)
+            safe_aliases = [_redact_personal_ids(a) for a in c.aliases]
+            lines.append(f"### {safe_name} (`{safe_cid}`)")
             lines.append(f"- 統編：{', '.join(c.tax_ids) or '無'}")
-            lines.append(f"- 別名：{', '.join(c.aliases)}")
+            lines.append(f"- 別名：{', '.join(safe_aliases)}")
             lines.append(f"- 型態：{', '.join(c.entity_types)}")
             for e in c.edges:
-                lines.append(f"  - `{e.method}` ({e.score}): {e.rationale}")
+                lines.append(f"  - `{e.method}` ({e.score}): {_redact_personal_ids(e.rationale)}")
             lines.append("")
 
     lines.extend(
@@ -500,8 +570,9 @@ def render_entity_report_markdown(clusters: list[CanonicalEntityCluster]) -> str
     for c in clusters[:15]:
         tax_str = ", ".join(c.tax_ids) or "—"
         type_str = "/".join(c.entity_types)
+        safe_name = _redact_personal_ids(c.canonical_name)
         lines.append(
-            f"| {c.canonical_name} | `{type_str}` | `{tax_str}` | {c.tender_count} | {c.total_award_amount_ntd:,} | `{c.wda_status}` |"
+            f"| {safe_name} | `{type_str}` | `{tax_str}` | {c.tender_count} | {c.total_award_amount_ntd:,} | `{c.wda_status}` |"
         )
     lines.append("")
     return "\n".join(lines)
