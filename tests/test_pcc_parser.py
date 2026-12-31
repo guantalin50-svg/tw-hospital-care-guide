@@ -15,14 +15,14 @@ def test_excludes_losing_bidder_and_pairs_winning_tax_id() -> None:
             "type": "決標公告",
             "title": "116年度公費院民重病住院看護勞務委外",
             "companies": {
-                "ids": ["50748636", "99887766"],
-                "names": ["力豪企業社", "陪跑有限公司"],
+                "ids": ["55556666", "99887766"],
+                "names": ["東岸照護企業社", "陪跑有限公司"],
                 "id_key": {
-                    "50748636": ["投標廠商:投標廠商1:廠商代碼"],
+                    "55556666": ["投標廠商:投標廠商1:廠商代碼"],
                     "99887766": ["投標廠商:投標廠商2:廠商代碼"],
                 },
                 "name_key": {
-                    "力豪企業社": [
+                    "東岸照護企業社": [
                         "投標廠商:投標廠商1:廠商名稱",
                         "決標品項:第1品項:得標廠商1:得標廠商",
                     ],
@@ -33,8 +33,8 @@ def test_excludes_losing_bidder_and_pairs_winning_tax_id() -> None:
     }
     awards = extract_winning_awards_from_record(record)
     assert len(awards) == 1
-    assert awards[0].vendor_name == "力豪企業社"
-    assert awards[0].vendor_tax_id == "50748636"
+    assert awards[0].vendor_name == "東岸照護企業社"
+    assert awards[0].vendor_tax_id == "55556666"
     assert awards[0].award_amount == 5225000
 
 

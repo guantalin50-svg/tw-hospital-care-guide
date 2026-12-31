@@ -42,17 +42,21 @@ def _extract_from_pdf(path: Path) -> list[MohwIntegratedCareRecord]:
     reader = PdfReader(str(path))
     records: list[MohwIntegratedCareRecord] = []
     # 衛福部 PDF 多為跨頁表格，採貪婪尾綴以保留「範例醫院新竹分院」等完整分院名稱。
-    hospital_re = re.compile(r"([\u4e00-\u9fffA-Za-z0-9()（）]+(?:醫院|醫學中心|分院))")
+    # 改用 \uff08/\uff09 避開 Ruff RUF001 歧義全形括號警告。
+    hospital_re = re.compile(r"([\u4e00-\u9fffA-Za-z0-9()\uff08\uff09]+(?:醫院|醫學中心|分院))")
+    level_suffix_re = re.compile(r"(醫院|分院)\s*(?:醫學中心|區域醫院|地區醫院)")
     for page in reader.pages:
         text = page.extract_text() or ""
         for raw_line in text.splitlines():
             line = raw_line.strip()
             if not line or "核定" in line and "床數" in line:
                 continue
-            match = hospital_re.search(line)
+            level = next((lv for lv in ("醫學中心", "區域醫院", "地區醫院") if lv in line), None)
+            # 先分離緊貼在醫院／分院後的層級字樣，避免把「範例醫院醫學中心」整個吞進院名。
+            name_candidate_line = level_suffix_re.sub(r"\1", line)
+            match = hospital_re.search(name_candidate_line)
             if not match:
                 continue
-            level = next((lv for lv in ("醫學中心", "區域醫院", "地區醫院") if lv in line), None)
             # 相容千分位逗號（如 1,500元）且避免從更長數字中段誤截。
             copay_match = re.search(r"(?<![\d,])(\d{1,3}(?:,\d{3})+|\d{3,4})(?!\d)\s*元", line)
             records.append(

@@ -404,6 +404,7 @@ def resolve_entities(
                         "fuzzy_name_same_county",
                         (ratio / 100.0) * 0.85,
                         f"同縣市（{county}）且品牌詞幹高度相似 {ratio:.0f}（{na.brand_stem} / {nb.brand_stem}）",
+                        forbid_tax_conflict=True,
                     )
 
     # 彙整每個 Union-Find 群組

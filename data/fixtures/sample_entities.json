@@ -63,8 +63,8 @@
       "award_date": 20261228,
       "award_amount": 5225000,
       "budget_amount": 5225000,
-      "vendor_name": "力豪企業社",
-      "vendor_tax_id": "50748636"
+      "vendor_name": "東岸照護企業社",
+      "vendor_tax_id": "55556666"
     },
     {
       "job_number": "A115006",
@@ -117,7 +117,7 @@
       "status": "核准設立",
       "representative": "林美玲",
       "directors": ["林美玲"],
-      "address": "花蓮縣花蓮市民政里中美7街121巷2號1樓",
+      "address": "花蓮縣花蓮市民政里範例七街12號1樓",
       "capital_ntd": 3000000
     },
     "45678901": {
@@ -127,17 +127,17 @@
       "status": "核准設立",
       "representative": "林美玲",
       "directors": ["林美玲"],
-      "address": "花蓮縣花蓮市中美7街121巷2號3樓",
+      "address": "花蓮縣花蓮市範例七街12號3樓",
       "capital_ntd": 1000000
     },
-    "50748636": {
-      "tax_id": "50748636",
-      "legal_name": "力豪企業社",
+    "55556666": {
+      "tax_id": "55556666",
+      "legal_name": "東岸照護企業社",
       "entity_type": "business",
       "status": "核准設立",
-      "representative": "陳于茹",
+      "representative": "陳小華",
       "directors": [],
-      "address": "花蓮縣花蓮市民政里中美7街121巷2號1樓",
+      "address": "花蓮縣花蓮市民政里範例七街12號1樓",
       "capital_ntd": 200000
     },
     "67890123": {
@@ -175,13 +175,13 @@
   "expected_groups": [
     ["12345678", "23456789"],
     ["34567890", "45678901"],
-    ["50748636"],
+    ["55556666"],
     ["67890123"],
     ["78901234"]
   ],
   "expected_wda_status": {
     "12345678": "licensed_matched_no",
-    "50748636": "unmatched_non_broker",
+    "55556666": "unmatched_non_broker",
     "67890123": "licensed_matched",
     "78901234": "unmatched_company"
   }

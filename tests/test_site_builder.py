@@ -78,3 +78,26 @@ def test_assert_no_privacy_leaks_blocks_forbidden_patterns(
     (tmp_path / filename).write_text(content, encoding="utf-8")
     with pytest.raises(ValueError, match=rule_name):
         assert_no_privacy_leaks(tmp_path)
+
+
+def test_build_static_site_rejects_unrelated_nonempty_dist_dir(tmp_path: Path) -> None:
+    unrelated_dist = tmp_path / "dist"
+    unrelated_dist.mkdir()
+    sentinel = unrelated_dist / "unrelated.txt"
+    sentinel.write_text("keep me", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="未識別為靜態網站產物"):
+        build_static_site(output_dir=unrelated_dist)
+
+    assert sentinel.read_text(encoding="utf-8") == "keep me"
+
+
+def test_build_static_site_allows_rebuild_with_marker_file(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    build_static_site(output_dir=out)
+    assert (out / ".hcg-site-marker").is_file()
+
+    # 第二次建置應識別專屬標記檔並成功原子更新。
+    build_static_site(output_dir=out)
+    assert (out / ".hcg-site-marker").is_file()
+    assert (out / "data" / "site_data.json").is_file()

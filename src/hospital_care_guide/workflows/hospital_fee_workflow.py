@@ -166,6 +166,27 @@ def reconcile_and_save(hospital_id: str, bundle: dict) -> dict:
         raise
 
 
+def save_failure_or_preserve_verified(
+    hospital_id: str,
+    bundle: dict,
+    reason: str,
+    failed_at: str,
+) -> dict:
+    """兩條失敗路徑共用同一個持久化 helper，避免行為分歧遺失既有 verified 結果。"""
+    from hospital_care_guide.pipelines.fee_verifier import (
+        persist_hospital_failure_bundle,
+    )
+
+    return persist_hospital_failure_bundle(
+        OUT_BASE,
+        hospital_id,
+        bundle,
+        reason=reason,
+        failed_at=failed_at,
+        reconcile_fn=reconcile_and_save,
+    )
+
+
 async def process_hospital(target: dict) -> dict:
     hid = target["hospital_id"]
     name = target["name"]
@@ -235,7 +256,7 @@ async def process_hospital(target: dict) -> dict:
                 },
                 "tokens": discover_tokens,
             }
-            return reconcile_and_save(hid, bundle)
+            return save_failure_or_preserve_verified(hid, bundle, disc["note"], now_iso)
 
         # 支援單檔與多檔交叉佐證清單（例如臺大同時附上整合照護傳單與官方自費價目表）。
         artifacts = disc.get("artifacts") or [
@@ -343,35 +364,7 @@ async def process_hospital(target: dict) -> dict:
                 "summary": f"工作流執行例外：{exc}",
             },
         }
-        # 重跑失敗時保留既有 verified 結果，另存錯誤中繼檔避免靜態網站遺失舊資料。
-        existing_path = OUT_BASE / f"{hid}.json"
-        if existing_path.is_file():
-            try:
-                existing_bundle = json.loads(existing_path.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, OSError):
-                existing_bundle = None
-            if (
-                isinstance(existing_bundle, dict)
-                and (existing_bundle.get("verification") or {}).get("verdict") == "verified"
-            ):
-                err_dir = OUT_BASE / "_refresh_errors"
-                err_dir.mkdir(parents=True, exist_ok=True)
-                err_path = err_dir / f"{hid}.json"
-                err_path.write_text(
-                    json.dumps(
-                        {
-                            "hospital_id": hid,
-                            "failed_at": now_iso,
-                            "error": str(exc),
-                            "preserved_verified_bundle": True,
-                        },
-                        ensure_ascii=False,
-                        indent=2,
-                    ),
-                    encoding="utf-8",
-                )
-                return existing_bundle
-        return reconcile_and_save(hid, bundle)
+        return save_failure_or_preserve_verified(hid, bundle, str(exc), now_iso)
 
 
 phase("Track A Hospital Fee Discovery, Extraction & Verification")

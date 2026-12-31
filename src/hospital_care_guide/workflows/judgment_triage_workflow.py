@@ -14,6 +14,7 @@ OUT_PATH = ROOT / (args.get("output_path") or "data/processed/judgment_triage_re
 MAX_TOKENS = int(args.get("max_tokens") or 350_000)
 MAX_SECONDS = int(args.get("max_seconds") or 480)
 MAX_ITEMS = int(args.get("max_items") or 20)
+MAX_PROMPT_CHARS = 12000
 
 TRIAGE_SCHEMA = {
     "type": "object",
@@ -47,6 +48,8 @@ TRIAGE_SCHEMA = {
             },
         },
         "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+        "input_truncated": {"type": "boolean"},
+        "needs_manual_review": {"type": "boolean"},
         "quote_grounding_verified": {"type": "boolean"},
         "grounding_errors": {"type": "array", "items": {"type": "string"}},
     },
@@ -72,13 +75,21 @@ else:
     async def triage_one(item: dict) -> dict:
         doc = item["doc"]
         pf = item["prefilter"]
+        full_text = doc["full_text"]
+        truncated = len(full_text) > MAX_PROMPT_CHARS
+        truncation_notice = (
+            f"\n⚠️ 原文總長 {len(full_text):,} 字，已超過單次上限 {MAX_PROMPT_CHARS:,} 字而截斷；"
+            "請勿做出未標註的人工免審結論，後續確定性驗證會標記為須人工覆核。\n"
+            if truncated
+            else ""
+        )
         prompt = f"""你是台灣民事／刑事裁判書分類分析師。請判斷這篇判決書是否屬於「看護公司／照顧服務勞動合作社／照服員之照護疏失或委任違約」爭議，而不是單純的車禍求償看護費。
 
 - `jid`: `{doc["jid"]}`
-- Stage 1 預篩命中廠商：{pf.get("matched_names")}（cluster_ids: {pf.get("matched_cluster_ids")}）
+- Stage 1 預篩命中廠商：{pf.get("matched_names")}（cluster_ids: {pf.get("matched_cluster_ids")}）{truncation_notice}
 - 判決全文：
 ```
-{doc["full_text"][:12000]}
+{full_text[:MAX_PROMPT_CHARS]}
 ```
 
 嚴格規則：
@@ -92,10 +103,10 @@ else:
         if result["is_care_negligence_or_breach"] or result["is_company_defendant"]:
             audit_prompt = f"""你是獨立的判決書稽核員。請對照原文重新核對以下初判結果，特別檢查「公司是否真的為被告」與「案由是否真的為照護疏失／違約而非車禍或勞資糾紛」，並確認每段 `evidence_quotes` 為原文逐字內容。
 
-- `jid`: `{doc["jid"]}`
+- `jid`: `{doc["jid"]}`{truncation_notice}
 - 原文：
 ```
-{doc["full_text"][:12000]}
+{full_text[:MAX_PROMPT_CHARS]}
 ```
 - 初判結果：
 ```json
@@ -105,7 +116,7 @@ else:
 若無誤保留原值，若有誤修正後呼叫 `finish` 回傳最終 JSON。"""
             result = await agent(audit_prompt, schema=TRIAGE_SCHEMA, role=f"Audit {doc['jid']}", model="inherit")
 
-        return {"doc": doc, "result": result}
+        return {"doc": doc, "result": result, "input_truncated": truncated}
 
     phase("Track B Judgment LLM Triage & Independent Audit")
     triaged_pairs = await with_budget(
@@ -124,22 +135,17 @@ else:
         [
             "import json, sys",
             "from pathlib import Path",
-            "from hospital_care_guide.schemas.judgments import JudgmentDocument, JudgmentTriageResult",
-            "from hospital_care_guide.pipelines.judgment_triage import verify_judgment_triage_result",
-            "src, dst = Path(sys.argv[1]), Path(sys.argv[2])",
+            "from hospital_care_guide.pipelines.judgment_triage import verify_triage_pairs",
+            "src, dst, max_chars = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])",
             "pairs = json.loads(src.read_text(encoding='utf-8'))",
-            "out = []",
-            "for p in pairs:",
-            "    doc = JudgmentDocument.model_validate(p['doc'])",
-            "    res = JudgmentTriageResult.model_validate(p['result'])",
-            "    out.append(verify_judgment_triage_result(doc, res).model_dump())",
+            "out = [r.model_dump() for r in verify_triage_pairs(pairs, max_chars_analyzed=max_chars)]",
             "dst.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8')",
             "verified = sum(1 for r in out if r['quote_grounding_verified'])",
             "print(f'verified={verified}/{len(out)}')",
         ]
     )
     proc = subprocess.run(
-        ["uv", "run", "python", "-c", code, str(tmp_path), str(OUT_PATH)],
+        ["uv", "run", "python", "-c", code, str(tmp_path), str(OUT_PATH), str(MAX_PROMPT_CHARS)],
         cwd=str(ROOT),
         capture_output=True,
         text=True,

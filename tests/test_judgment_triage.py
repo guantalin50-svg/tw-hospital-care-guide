@@ -9,9 +9,14 @@ from hospital_care_guide.pipelines.judgment_triage import (
     evaluate_triage_predictions,
     prefilter_judgment,
     verify_judgment_triage_result,
+    verify_triage_pairs,
 )
 from hospital_care_guide.schemas.entities import CompanyRecord, TenderAward
-from hospital_care_guide.schemas.judgments import JudgmentTriageResult, VerbatimQuote
+from hospital_care_guide.schemas.judgments import (
+    JudgmentDocument,
+    JudgmentTriageResult,
+    VerbatimQuote,
+)
 
 ENTITIES_FIXTURE = Path(__file__).resolve().parents[1] / "data/fixtures/sample_entities.json"
 JUDGMENTS_FIXTURE = Path(__file__).resolve().parents[1] / "data/fixtures/sample_judgments.jsonl"
@@ -108,3 +113,61 @@ def test_evaluate_triage_predictions_f1() -> None:
     assert metrics["is_company_defendant"]["f1"] == 1.0
     assert metrics["is_care_negligence_or_breach"]["f1"] == 1.0
     assert metrics["quote_grounding_pass_rate"] == 1.0
+
+
+def test_verify_triage_pairs_normalizes_mismatched_jid_and_flags_manual_review() -> None:
+    doc = JudgmentDocument(
+        jid="DOC-A",
+        full_text="原告 甲 被告 安康照顧服務有限公司 主文 被告應給付。",
+    )
+    pair = {
+        "doc": doc.model_dump(),
+        "result": JudgmentTriageResult(
+            jid="WRONG-B",
+            is_company_defendant=True,
+            company_role="defendant",
+            is_care_negligence_or_breach=True,
+            dispute_category="care_contract_breach",
+            summary="測試",
+            evidence_quotes=[VerbatimQuote(quote="被告 安康照顧服務有限公司", purpose="party_role")],
+            confidence=0.9,
+        ).model_dump(),
+    }
+
+    verified = verify_triage_pairs([pair], max_chars_analyzed=12000)
+    assert len(verified) == 1
+    assert verified[0].jid == "DOC-A"
+    assert verified[0].quote_grounding_verified is False
+    assert verified[0].needs_manual_review is True
+    assert any("案件 ID 不符" in e for e in verified[0].grounding_errors)
+
+
+def test_verify_triage_pairs_flags_truncated_long_judgment() -> None:
+    padding = "一般敘述文字。" * 2000
+    tail_fact = "照服員於深夜未拉床欄導致病患重傷。"
+    doc = JudgmentDocument(
+        jid="LONG-1",
+        full_text=f"原告 甲 被告 某公司\n主文\n{padding}\n{tail_fact}",
+    )
+    assert len(doc.full_text) > 12000
+
+    pair = {
+        "doc": doc.model_dump(),
+        "input_truncated": True,
+        "result": JudgmentTriageResult(
+            jid="LONG-1",
+            is_company_defendant=False,
+            company_role="mentioned_only",
+            is_care_negligence_or_breach=False,
+            dispute_category="other_unrelated",
+            summary="前段摘要",
+            evidence_quotes=[VerbatimQuote(quote="原告 甲 被告 某公司", purpose="party_role")],
+            confidence=0.8,
+        ).model_dump(),
+    }
+
+    verified = verify_triage_pairs([pair], max_chars_analyzed=12000)
+    assert verified[0].input_truncated is True
+    assert verified[0].needs_manual_review is True
+    assert verified[0].quote_grounding_verified is False
+    assert any("截斷" in e for e in verified[0].grounding_errors)

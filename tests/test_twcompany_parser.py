@@ -30,19 +30,19 @@ def test_parse_company_shape() -> None:
 def test_parse_business_shape() -> None:
     payload = {
         "data": {
-            "商業名稱": "力豪企業社",
-            "負責人姓名": "陳于茹",
+            "商業名稱": "東岸照護企業社",
+            "負責人姓名": "陳小華",
             "現況": "核准設立",
             "資本額(元)": "200,000",
-            "地址": "花蓮縣花蓮市民政里中美7街121巷2號1樓",
+            "地址": "花蓮縣花蓮市民政里範例七街12號1樓",
             "核准設立日期": {"year": 2018, "month": 1, "day": 24},
             "營業項目": "1\r\n\tE599010\r\n\t配管工程業\r\n2\r\n\tE801010\r\n\t室內裝潢業\r\n",
         }
     }
-    rec = parse_twcompany_payload("50748636", payload)
+    rec = parse_twcompany_payload("55556666", payload)
     assert rec.entity_type == "business"
-    assert rec.legal_name == "力豪企業社"
-    assert rec.representative == "陳于茹"
+    assert rec.legal_name == "東岸照護企業社"
+    assert rec.representative == "陳小華"
     assert rec.capital_ntd == 200000
     assert rec.established_date == "2018-01-24"
     assert rec.business_items == ["E599010 配管工程業", "E801010 室內裝潢業"]

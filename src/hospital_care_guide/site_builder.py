@@ -17,6 +17,8 @@ from hospital_care_guide.schemas.hospital_fees import (
 )
 
 ASSETS_DIR = Path(__file__).resolve().parent / "site_assets"
+SITE_MARKER_FILE = ".hcg-site-marker"
+SITE_MARKER_CONTENT = "tw-hospital-care-guide-static-site\n"
 
 # 採 fail-closed 規則阻斷個人帳號、本機路徑、程式碼倉庫與身分證字號誤入公開頁面。
 FORBIDDEN_LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -329,10 +331,10 @@ def _validate_output_dir(output_dir: Path, protected_paths: list[Path]) -> Path:
         if not target.is_dir():
             raise ValueError(f"輸出路徑已存在且非目錄：{target}")
         is_empty = not any(target.iterdir())
-        is_generated = (
-            target.name == "dist"
-            or (target / "data" / "site_data.json").is_file()
-            or ((target / "_headers").is_file() and (target / "index.html").is_file())
+        is_generated = (target / SITE_MARKER_FILE).is_file() or (
+            (target / "data" / "site_data.json").is_file()
+            and (target / "_headers").is_file()
+            and (target / "index.html").is_file()
         )
         if not is_empty and not is_generated:
             raise ValueError(
@@ -373,6 +375,8 @@ def build_static_site(
             json.dumps(payload, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+        # 寫入專屬產物標記檔，後續僅憑此標記或完整網站檔案組合判斷可安全覆寫，不再誤信 dist 目錄名稱。
+        (stage_dir / SITE_MARKER_FILE).write_text(SITE_MARKER_CONTENT, encoding="utf-8")
 
         # 必須先通過隱私檢查才發布至目標目錄，確保未通過掃描的產物絕不會落地暴露。
         assert_no_privacy_leaks(stage_dir)

@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import os
 import re
+import tempfile
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
 
 from hospital_care_guide.schemas.hospital_fees import (
     FeeVerificationReport,
@@ -100,3 +106,71 @@ def reconcile_fee_verification(
             "deterministic_warnings": merged_warnings,
         }
     )
+
+
+def _atomic_write_json(target_path: Path, payload: dict[str, Any]) -> None:
+    """以同目錄暫存檔搭配 os.replace 原子寫入 JSON，避免中斷留下半截檔案。"""
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=target_path.parent,
+        prefix=f".{target_path.stem}.",
+        suffix=".tmp.json",
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(payload, ensure_ascii=False, indent=2))
+        os.replace(tmp_path, target_path)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def persist_hospital_failure_bundle(
+    out_dir: Path,
+    hospital_id: str,
+    bundle: dict[str, Any],
+    *,
+    reason: str,
+    failed_at: str,
+    reconcile_fn: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """統一處理探索失敗與執行例外：既有 verified 結果保留不動，首次失敗則落盤 unverifiable。"""
+    existing_path = out_dir / f"{hospital_id}.json"
+    if existing_path.is_file():
+        try:
+            existing_bundle = json.loads(existing_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            existing_bundle = None
+        if (
+            isinstance(existing_bundle, dict)
+            and (existing_bundle.get("verification") or {}).get("verdict") == "verified"
+        ):
+            err_path = out_dir / "_refresh_errors" / f"{hospital_id}.json"
+            _atomic_write_json(
+                err_path,
+                {
+                    "hospital_id": hospital_id,
+                    "failed_at": failed_at,
+                    "error": reason,
+                    "preserved_verified_bundle": True,
+                },
+            )
+            return existing_bundle
+
+    if reconcile_fn is not None:
+        try:
+            return reconcile_fn(hospital_id, bundle)
+        except Exception as rec_exc:
+            # 首次執行連確定性整併子程序也失敗時，不可再拋錯讓失敗狀態遺失，直接原子落盤 unverifiable。
+            fallback = json.loads(json.dumps(bundle))
+            verification = fallback.setdefault("verification", {})
+            verification["verdict"] = "unverifiable"
+            warnings = list(verification.get("deterministic_warnings") or [])
+            warnings.append(f"reconcile_failed: {rec_exc}")
+            verification["deterministic_warnings"] = list(dict.fromkeys(warnings))
+            _atomic_write_json(existing_path, fallback)
+            return fallback
+
+    _atomic_write_json(existing_path, bundle)
+    return bundle

@@ -129,13 +129,27 @@ def prefilter_judgment(
 def verify_judgment_triage_result(
     doc: JudgmentDocument,
     result: JudgmentTriageResult,
+    *,
+    max_chars_analyzed: int | None = None,
 ) -> JudgmentTriageResult:
-    """確定性反幻覺驗證：逐字比對引句是否真在判決書原文中，並檢查邏輯矛盾。"""
+    """確定性反幻覺驗證：逐字比對引句是否真在判決書原文中，並檢查邏輯矛盾與截斷狀態。"""
     compact_doc = _compact(doc.full_text)
     errors: list[str] = []
+    needs_manual_review = result.needs_manual_review
+    normalized_jid = result.jid
 
     if result.jid != doc.jid:
         errors.append(f"案件 ID 不符：result.jid={result.jid!r} != doc.jid={doc.jid!r}")
+        # 輸出統一正規化回真實來源 doc.jid，防止分析結果掛錯案件編號。
+        normalized_jid = doc.jid
+        needs_manual_review = True
+
+    input_truncated = result.input_truncated or (
+        max_chars_analyzed is not None and len(doc.full_text) > max_chars_analyzed
+    )
+    if input_truncated:
+        errors.append("原文超過單次模型視窗上限（已截斷），須人工覆核完整判決書")
+        needs_manual_review = True
 
     if not result.evidence_quotes:
         errors.append("缺少原文逐字引句（evidence_quotes 為空）")
@@ -169,10 +183,36 @@ def verify_judgment_triage_result(
     grounded = len(errors) == 0 and len(result.evidence_quotes) > 0
     return result.model_copy(
         update={
+            "jid": normalized_jid,
+            "input_truncated": input_truncated,
+            "needs_manual_review": needs_manual_review,
             "quote_grounding_verified": grounded,
             "grounding_errors": errors,
         }
     )
+
+
+def verify_triage_pairs(
+    pairs: list[dict],
+    *,
+    max_chars_analyzed: int | None = None,
+) -> list[JudgmentTriageResult]:
+    """批次執行 workflow 產出之 (doc, result) 確定性驗證，並傳遞截斷旗標。"""
+    verified: list[JudgmentTriageResult] = []
+    for pair in pairs:
+        doc = JudgmentDocument.model_validate(pair["doc"])
+        raw_res = dict(pair["result"])
+        if pair.get("input_truncated"):
+            raw_res["input_truncated"] = True
+        res = JudgmentTriageResult.model_validate(raw_res)
+        verified.append(
+            verify_judgment_triage_result(
+                doc,
+                res,
+                max_chars_analyzed=max_chars_analyzed,
+            )
+        )
+    return verified
 
 
 def _prf(tp: int, fp: int, fn: int) -> dict[str, float]:

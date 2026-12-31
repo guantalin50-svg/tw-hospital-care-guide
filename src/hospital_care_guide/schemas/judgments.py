@@ -57,5 +57,7 @@ class JudgmentTriageResult(BaseModel):
     summary: str
     evidence_quotes: list[VerbatimQuote] = Field(default_factory=list)
     confidence: float = Field(ge=0.0, le=1.0)
+    input_truncated: bool = False
+    needs_manual_review: bool = False
     quote_grounding_verified: bool = False
     grounding_errors: list[str] = Field(default_factory=list)

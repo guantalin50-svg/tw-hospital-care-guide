@@ -140,14 +140,19 @@ def enrich_companies(
         else (Path("data/processed/companies.json") if output == default_local else None)
     )
     if target_public is not None:
-        # 公開版僅保留機構法人與筆數資訊，移除自然人代表人、董監事與完整登記地址。
-        scrubbed = {
-            k: v.model_copy(update={"representative": None, "directors": [], "address": None}).model_dump()
-            for k, v in sorted(existing.items())
-        }
+        # 先讀既有公開快照再覆蓋本次新脫敏結果，避免全新 clone 跑 --limit 時縮減或清空已發布紀錄。
+        # 注意不可把公開基線混入本地 existing 快取，以免壓掉尚未在本機補齊的統編查詢。
+        prior_public = _load_companies(target_public)
+        merged_public: dict[str, dict] = {}
+        for source in (prior_public, existing):
+            for k, v in source.items():
+                # 公開版僅保留機構法人與筆數資訊，移除自然人代表人、董監事與完整登記地址。
+                merged_public[k] = v.model_copy(
+                    update={"representative": None, "directors": [], "address": None}
+                ).model_dump()
         target_public.parent.mkdir(parents=True, exist_ok=True)
         target_public.write_text(
-            json.dumps(scrubbed, ensure_ascii=False, indent=2),
+            json.dumps(dict(sorted(merged_public.items())), ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
     console.print(

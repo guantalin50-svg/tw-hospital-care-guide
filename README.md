@@ -51,8 +51,8 @@ uv run hcg prefilter-judgments --input data/fixtures/sample_judgments.jsonl
 uv run hcg verify-fees
 
 # 6. 建置去識別化靜態網站（含 fail-closed 隱私洩漏檢查）並部署至 Cloudflare Pages
-uv run hcg build-site --output site/dist
-npx wrangler pages deploy site/dist --project-name tw-hospital-care-guide --branch main
+uv run hcg build-site --output site/dist \
+  && npx wrangler pages deploy site/dist --project-name tw-hospital-care-guide --branch main
 ```
 
 ## 線上展示（Cloudflare Pages）
